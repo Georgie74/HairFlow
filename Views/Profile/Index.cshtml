@@ -1,0 +1,31 @@
+@model HairFlow.ViewModels.ProfileViewModel
+@{ ViewData["Title"] = "Mi perfil"; }
+<h1>Mi perfil</h1>
+@if (TempData["Success"] is string message)
+{
+    <p class="alert alert-success" role="status">@message</p>
+}
+<form asp-action="Index" method="post" class="form-panel">
+    <div asp-validation-summary="All" class="alert alert-error" role="alert"></div>
+    <div class="form-grid">
+        <div class="form-field">
+            <label asp-for="Nombre"></label>
+            <input asp-for="Nombre" required maxlength="80" autocomplete="given-name" aria-describedby="nombre-error" />
+            <span asp-validation-for="Nombre" id="nombre-error"></span>
+        </div>
+        <div class="form-field">
+            <label asp-for="Apellido"></label>
+            <input asp-for="Apellido" required maxlength="80" autocomplete="family-name" aria-describedby="apellido-error" />
+            <span asp-validation-for="Apellido" id="apellido-error"></span>
+        </div>
+        <div class="form-field">
+            <label asp-for="Telefono"></label>
+            <input asp-for="Telefono" type="tel" maxlength="20" autocomplete="tel" aria-describedby="telefono-error" />
+            <span asp-validation-for="Telefono" id="telefono-error"></span>
+        </div>
+    </div>
+    <div class="form-actions">
+        <button type="submit">Guardar perfil</button>
+        <a asp-controller="Dashboard" asp-action="Index" class="btn btn-secondary">Volver al panel</a>
+    </div>
+</form>

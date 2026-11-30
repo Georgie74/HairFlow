@@ -1,0 +1,8 @@
+@model HairFlow.ViewModels.DashboardViewModel
+<section class="panel">
+    <h2>Tu próxima visita</h2>
+    <a asp-controller="Reservas" asp-action="Create" class="btn">Reservar cita</a>
+    <a asp-controller="Reservas" asp-action="Index" class="btn btn-secondary">Mis reservas</a>
+    <a asp-controller="Catalog" asp-action="Index" class="btn btn-secondary">Buscar barberías</a>
+    @if (!User.IsInRole("propietario")) { <a asp-controller="Account" asp-action="BecomeOwner" class="btn btn-secondary">Quiero gestionar mi barbería</a> }
+</section>

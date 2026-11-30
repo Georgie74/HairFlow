@@ -1,0 +1,43 @@
+@model HairFlow.ViewModels.LogicalDeletionIndex
+@{ ViewData["Title"] = "Estados e historial"; }
+<section class="catalog-page">
+    <h1>Estados e historial</h1>
+    <p>Solo se muestran registros que puedes administrar. Desactivar conserva su identidad e historial.</p>
+    <nav class="form-actions" aria-label="Tipos de registro">
+        <a asp-action="Index" asp-route-tipo="favoritos" class="btn btn-secondary">Favoritos</a>
+        <a asp-action="Index" asp-route-tipo="calificaciones" class="btn btn-secondary">Calificaciones de sucursal</a>
+        <a asp-action="Index" asp-route-tipo="calificacionesempleado" class="btn btn-secondary">Calificaciones de empleado</a>
+        @if (User.IsInRole("propietario") || User.IsInRole("encargado"))
+        {
+            <a asp-action="Index" asp-route-tipo="habilidades" class="btn btn-secondary">Habilidades asignadas</a>
+            <a asp-action="Index" asp-route-tipo="horarios" class="btn btn-secondary">Horarios laborales</a>
+            <a asp-action="Index" asp-route-tipo="apertura" class="btn btn-secondary">Horarios de sucursal</a>
+            <a asp-action="Index" asp-route-tipo="descansos" class="btn btn-secondary">Descansos</a>
+            <a asp-action="Index" asp-route-tipo="turnos" class="btn btn-secondary">Turnos especiales</a>
+        }
+    </nav>
+    @if (TempData["StatusMessage"] is string message) { <p class="alert-success" role="status">@message</p> }
+    @if (!Model.Disponible)
+    {
+        <p class="alert-warning">Estas operaciones requieren la actualización aprobada de la base. Todavía no están habilitadas en este entorno.</p>
+    }
+    else if (Model.Filas.Count == 0) { <p>No hay registros autorizados en esta página.</p> }
+    else
+    {
+        <div class="table-responsive" tabindex="0" role="region" aria-label="Registros y estados">
+            <table><caption>@Model.Tipo · página @Model.Pagina</caption>
+                <thead><tr><th scope="col">Identificador</th><th scope="col">Registro</th><th scope="col">Sucursal / empleado</th><th scope="col">Estado</th><th scope="col">Acción</th></tr></thead>
+                <tbody>@foreach (var row in Model.Filas)
+                {
+                    <tr><th scope="row">@row.Id</th><td>@row.Description</td><td>@row.ScopeName</td>
+                        <td>@(Model.Tipo.StartsWith("calificaciones") ? (row.Active ? "Visible" : "Oculta") : (row.Active ? "Activo" : "Inactivo"))</td>
+                        <td><a asp-action="Cambiar" asp-route-tipo="@Model.Tipo" asp-route-id="@row.Id" class="btn btn-secondary">@(Model.Tipo.StartsWith("calificaciones") ? (row.Active ? "Ocultar" : "Mostrar") : (row.Active ? "Desactivar" : "Reactivar"))</a></td></tr>
+                }</tbody>
+            </table>
+        </div>
+    }
+    <nav class="form-actions" aria-label="Paginación">
+        @if(Model.Pagina > 1){<a asp-route-tipo="@Model.Tipo" asp-route-pagina="@(Model.Pagina-1)" class="btn btn-secondary">Anterior</a>}
+        @if(Model.HayMas){<a asp-route-tipo="@Model.Tipo" asp-route-pagina="@(Model.Pagina+1)" class="btn btn-secondary">Siguiente</a>}
+    </nav>
+</section>

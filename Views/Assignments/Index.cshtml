@@ -1,0 +1,10 @@
+@model List<HairFlow.ViewModels.AssignmentRow>
+@{ ViewData["Title"] = "Equipo de sucursal"; }
+<h1>Equipo de sucursal</h1>
+<p>Asigna o revoca el acceso de cuentas existentes. Desactivar un vínculo conserva sus registros y retira el acceso a esta sucursal.</p>
+<a asp-action="Edit" asp-route-sucursalId="@Context.Request.Query["sucursalId"]" class="btn">Asignar o cambiar vínculo</a>
+@if (Model.Count == 0) { <p class="empty-state">Sin cuentas vinculadas.</p> }
+<div class="table-responsive" tabindex="0" role="region" aria-label="Equipo"><table><caption>Asignaciones registradas</caption><thead><tr><th scope="col">Cuenta</th><th scope="col">Rol</th><th scope="col">Estado</th><th scope="col">Vigencia</th></tr></thead><tbody>
+@foreach (var r in Model) { <tr><td>@r.Correo</td><td>@r.Rol</td><td>@(r.Activo ? "Activo" : "Inactivo")</td><td>@r.Desde?.ToString("dd/MM/yyyy") — @(r.Hasta?.ToString("dd/MM/yyyy") ?? "Sin fecha final")</td></tr> }
+</tbody></table></div>
+<a asp-controller="Sucursales" asp-action="Details" asp-route-id="@Context.Request.Query["sucursalId"]">Volver a sucursal</a>

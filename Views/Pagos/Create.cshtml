@@ -1,0 +1,63 @@
+@model HairFlow.ViewModels.PagoCreateViewModel
+@{
+    ViewData["Title"] = $"Registrar pago · Cita #{Model.Form.IdCita}";
+}
+<section class="catalog-page">
+    <p class="eyebrow">PAGOS · CITA #@Model.Form.IdCita</p>
+    <h1>Registrar pago</h1>
+    <section class="grid" aria-label="Saldo de la cita">
+        <article class="stat-card">
+            <h2>Precio reservado</h2>
+            <p class="text-number">Bs. @Model.Resumen.PrecioReservado.ToString("0.00")</p>
+        </article>
+        <article class="stat-card">
+            <h2>Total confirmado</h2>
+            <p class="text-number">Bs. @Model.Resumen.TotalConfirmado.ToString("0.00")</p>
+        </article>
+        <article class="stat-card">
+            <h2>Saldo pendiente</h2>
+            <p class="text-number">Bs. @Model.Resumen.SaldoPendiente.ToString("0.00")</p>
+        </article>
+    </section>
+
+    @if (Model.Resumen.SaldoPendiente <= 0)
+    {
+        <p class="empty-state">No existe saldo pendiente para registrar otro pago.</p>
+    }
+    else
+    {
+        <p>El pago se registrará como pendiente. La cita, el saldo y la referencia se validan nuevamente en el servicio.</p>
+        <form asp-action="Create" method="post" class="form-panel">
+            <div asp-validation-summary="All" class="alert alert-error" role="alert"></div>
+            <input asp-for="Form.IdCita" type="hidden" />
+            <div class="form-grid">
+                <div class="form-field">
+                    <label asp-for="Form.Monto">Importe (Bs.)</label>
+                    <input asp-for="Form.Monto" type="number" min="0.01" max="99999999.99" step="0.01" aria-describedby="monto-error" aria-invalid="@(ViewData.ModelState["Form.Monto"]?.Errors.Count > 0 ? "true" : null)" />
+                    <span asp-validation-for="Form.Monto" id="monto-error"></span>
+                </div>
+                <div class="form-field">
+                    <label asp-for="Form.MetodoPago">Método de pago</label>
+                    <select asp-for="Form.MetodoPago" aria-describedby="metodo-error" aria-invalid="@(ViewData.ModelState["Form.MetodoPago"]?.Errors.Count > 0 ? "true" : null)">
+                        <option value="">Selecciona un método</option>
+                        <option value="efectivo">Efectivo</option>
+                        <option value="qr">QR</option>
+                        <option value="transferencia">Transferencia</option>
+                    </select>
+                    <span asp-validation-for="Form.MetodoPago" id="metodo-error"></span>
+                </div>
+                <div class="form-field">
+                    <label asp-for="Form.Referencia">Referencia de la operación</label>
+                    <input asp-for="Form.Referencia" maxlength="100" aria-describedby="referencia-help referencia-error" aria-invalid="@(ViewData.ModelState["Form.Referencia"]?.Errors.Count > 0 ? "true" : null)" />
+                    <span id="referencia-help" class="form-hint">Obligatoria. Reutiliza la misma referencia si reintentas esta operación.</span>
+                    <span asp-validation-for="Form.Referencia" id="referencia-error"></span>
+                </div>
+            </div>
+            <p class="form-hint">Los pagos QR y transferencias requieren verificación manual antes de confirmarse. No se realiza confirmación bancaria automática.</p>
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Registrar pago pendiente</button>
+                <a asp-action="Index" asp-route-idCita="@Model.Form.IdCita" class="btn btn-secondary">Cancelar</a>
+            </div>
+        </form>
+    }
+</section>

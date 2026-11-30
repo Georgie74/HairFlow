@@ -1,0 +1,63 @@
+@model HairFlow.ViewModels.DashboardViewModel
+@{ ViewData["Title"] = "Mi panel"; }
+<p class="eyebrow">@Model.Role.ToUpperInvariant()</p>
+<h1>Hola, @User.Identity?.Name</h1>
+<nav class="site-nav" aria-label="Seleccionar rol">
+    @foreach (var role in Model.Roles)
+    {
+        <a asp-action="Index" asp-route-role="@role" aria-current="@(role == Model.Role ? "page" : null)">@role</a>
+    }
+</nav>
+@switch (Model.Role)
+{
+    case "cliente": <partial name="_Cliente" model="Model" /> break;
+    case "propietario": <partial name="_Propietario" model="Model" /> break;
+    case "encargado": <partial name="_Encargado" model="Model" /> break;
+    case "empleado": <partial name="_Empleado" model="Model" /> break;
+}
+@if (Model.Role != "cliente")
+{
+    <h2>Sucursales a las que tienes acceso</h2>
+    @if (Model.Branches.Count == 0)
+    {
+        <p class="empty-state">No tienes sucursales activas asignadas para este rol.</p>
+    }
+    <div class="grid">
+        @foreach (var branch in Model.Branches)
+        {
+            <article class="card">
+                <h3>@branch.Nombre</h3><p>@branch.Direccion · @branch.Ciudad</p>
+                <a asp-action="Branch" asp-route-id="@branch.IdSucursal" asp-route-role="@Model.Role">Ver sucursal</a>
+            </article>
+        }
+    </div>
+}
+<h2>@(Model.Role is "cliente" or "empleado" ? "Mis citas" : "Citas de mis sucursales")</h2>
+@if (Model.Appointments.Count == 0)
+{
+    <p class="empty-state">No hay citas disponibles en esta página.</p>
+}
+else
+{
+    <div class="table-responsive" tabindex="0" role="region" aria-label="Listado de citas">
+        <table>
+            <caption>Citas autorizadas · Página @Model.Page</caption>
+            <thead><tr><th scope="col">Fecha</th><th scope="col">Horario</th><th scope="col">Estado</th><th scope="col">Precio reservado</th><th scope="col">Detalle</th></tr></thead>
+            <tbody>
+            @foreach (var appointment in Model.Appointments)
+            {
+                <tr>
+                    <td>@appointment.Fecha.ToString("dd/MM/yyyy")</td>
+                    <td>@appointment.HoraInicio.ToString(@"hh\:mm") – @appointment.HoraFin.ToString(@"hh\:mm")</td>
+                    <td>@appointment.Estado</td><td class="text-number">@appointment.PrecioReservado.ToString("0.00")</td>
+                    <td><a asp-action="Appointment" asp-route-id="@appointment.IdCita" asp-route-role="@Model.Role">Ver cita @appointment.IdCita</a></td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+}
+<nav class="site-nav" aria-label="Páginas de citas">
+    @if (Model.Page > 1) { <a asp-action="Index" asp-route-role="@Model.Role" asp-route-page="@(Model.Page - 1)">Anterior</a> }
+    @if (Model.HasNext) { <a asp-action="Index" asp-route-role="@Model.Role" asp-route-page="@(Model.Page + 1)">Siguiente</a> }
+</nav>

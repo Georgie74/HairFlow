@@ -1,0 +1,17 @@
+@model HairFlow.ViewModels.AgendaForm
+@{ViewData["Title"]="Administrar agenda";}
+<h1>Administrar @Model.Tipo</h1>
+<p>Los cambios afectan la disponibilidad futura. Las citas ya registradas y sus precios se conservan.</p>
+<form method="post" action="@(Context.Request.PathBase+Context.Request.Path+Context.Request.QueryString)" asp-antiforgery="true" class="form-panel">
+<div asp-validation-summary="All" role="alert"></div><input asp-for="Tipo" type="hidden"/><input asp-for="Id" type="hidden"/>
+@if(Model.Tipo=="horario"){
+<label asp-for="DiaSemana">Día de la semana</label><select asp-for="DiaSemana"><option value="1">Lunes</option><option value="2">Martes</option><option value="3">Miércoles</option><option value="4">Jueves</option><option value="5">Viernes</option><option value="6">Sábado</option><option value="7">Domingo</option></select>
+}else{<label asp-for="Fecha">Fecha inicial</label><input asp-for="Fecha" type="date"/>}
+@if(Model.Tipo=="ausencia"){
+<label asp-for="FechaFin">Fecha final</label><input asp-for="FechaFin" type="date"/>
+<label asp-for="Motivo">Motivo</label><input asp-for="Motivo"/><span asp-validation-for="Motivo"></span>
+<label asp-for="Estado">Estado</label><select asp-for="Estado"><option value="pendiente">Pendiente</option><option value="aprobada">Aprobada</option><option value="rechazada">Rechazada</option></select>
+}else{
+<label asp-for="Inicio">Hora inicial</label><input asp-for="Inicio" type="time"/><label asp-for="Fin">Hora final</label><input asp-for="Fin" type="time"/>
+}
+<button type="submit">Guardar agenda</button></form>

@@ -1,0 +1,248 @@
+@model HairFlow.ViewModels.ReservationDetail
+@{
+    ViewData["Title"] = $"Detalle de reserva #{Model.Cita.IdCita}";
+}
+
+<p class="eyebrow">RESERVA #@Model.Cita.IdCita</p>
+<h1>Detalle de la cita</h1>
+
+@if (TempData["SuccessMessage"] is not null)
+{
+    <div class="alert alert-success" role="status">@TempData["SuccessMessage"]</div>
+}
+@if (TempData["ErrorMessage"] is not null)
+{
+    <div class="alert alert-error" role="alert">@TempData["ErrorMessage"]</div>
+}
+
+<section class="panel" aria-label="Información general de la reserva">
+    <h2>Datos principales</h2>
+    <dl>
+        <dt>Fecha de la cita</dt>
+        <dd>@Model.Cita.Fecha.ToString("dd/MM/yyyy")</dd>
+
+        <dt>Horario programado</dt>
+        <dd>@Model.Cita.HoraInicio.ToString(@"hh\:mm") – @Model.Cita.HoraFin.ToString(@"hh\:mm")</dd>
+
+        <dt>Sucursal</dt>
+        <dd>@Model.Sucursal</dd>
+
+        <dt>Servicio</dt>
+        <dd>@Model.Servicio</dd>
+
+        <dt>Profesional / Empleado</dt>
+        <dd>@Model.Empleado</dd>
+
+        <dt>Precio reservado</dt>
+        <dd class="text-number">Bs. @Model.Cita.PrecioReservado.ToString("0.00")</dd>
+
+        <dt>Estado actual</dt>
+        <dd><strong>@Model.Cita.Estado.ToUpperInvariant()</strong></dd>
+
+        @if (Model.Cita.FechaCreacion.HasValue)
+        {
+            <dt>Fecha de solicitud</dt>
+            <dd>@Model.Cita.FechaCreacion.Value.ToString("dd/MM/yyyy HH:mm")</dd>
+        }
+
+        @if (Model.Cita.Estado == "cancelada")
+        {
+            <dt>Fecha de cancelación</dt>
+            <dd>@(Model.Cita.FechaCancelacion?.ToString("dd/MM/yyyy HH:mm") ?? "Sin registrar")</dd>
+
+            <dt>Motivo de cancelación</dt>
+            <dd>@(Model.Cita.MotivoCancelacion ?? "Sin registrar")</dd>
+        }
+    </dl>
+</section>
+
+<section class="panel" aria-label="Atención presencial">
+    <h2>Atención presencial</h2>
+    @if (Model.Atenciones.Count == 0)
+    {
+        <p class="text-muted">Aún no se ha registrado el inicio de atención para esta cita.</p>
+    }
+    else
+    {
+        <div class="table-responsive" tabindex="0" role="region" aria-label="Registro de atenciones">
+            <table>
+                <caption>Atención registrada</caption>
+                <thead>
+                    <tr>
+                        <th scope="col">Inicio real</th>
+                        <th scope="col">Fin real</th>
+                        <th scope="col">Duración real</th>
+                        <th scope="col">Observación</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var a in Model.Atenciones)
+                    {
+                        var duracion = a.FinReal.HasValue ? (a.FinReal.Value - a.InicioReal).ToString(@"hh\:mm") : "En curso";
+                        <tr>
+                            <td>@a.InicioReal.ToString("dd/MM/yyyy HH:mm")</td>
+                            <td>@(a.FinReal?.ToString("dd/MM/yyyy HH:mm") ?? "En curso")</td>
+                            <td>@duracion</td>
+                            <td>@(string.IsNullOrWhiteSpace(a.Observacion) ? "Sin observaciones" : a.Observacion)</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>
+
+@if (Model.Historial.Count > 0)
+{
+    <section class="panel" aria-label="Historial de cambios de estado">
+        <h2>Historial de estados</h2>
+        <div class="table-responsive" tabindex="0" role="region" aria-label="Historial de transiciones">
+            <table>
+                <caption>Transiciones de estado</caption>
+                <thead>
+                    <tr>
+                        <th scope="col">Estado anterior</th>
+                        <th scope="col">Estado nuevo</th>
+                        <th scope="col">Fecha del cambio</th>
+                        <th scope="col">Usuario responsable</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var h in Model.Historial)
+                    {
+                        <tr>
+                            <td>@(h.EstadoAnterior ?? "—")</td>
+                            <td><strong>@h.EstadoNuevo</strong></td>
+                            <td>@h.FechaCambio.ToString("dd/MM/yyyy HH:mm:ss")</td>
+                            <td>@(h.IdUsuarioCambio.HasValue ? $"Usuario #{h.IdUsuarioCambio}" : "Sistema")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </section>
+}
+
+@if (Model.Solicitudes.Count > 0)
+{
+    <section class="panel" aria-label="Solicitud de reserva vinculada">
+        <h2>Solicitud registrada</h2>
+        <ul>
+            @foreach (var s in Model.Solicitudes)
+            {
+                <li>Solicitud #@s.IdSolicitud · Resultado: <strong>@s.Resultado</strong> · Registrada el @s.FechaSolicitud.ToString("dd/MM/yyyy HH:mm")</li>
+            }
+        </ul>
+    </section>
+}
+
+@* SECCIÓN DE ACCIONES SEGÚN ROL *@
+<section class="panel" aria-label="Acciones sobre la reserva">
+    <h2>Acciones disponibles</h2>
+
+    @* Acciones de Cliente *@
+    @if (Model.Cliente && (Model.Cita.Estado is "pendiente" or "confirmada") && Model.Atenciones.Count == 0)
+    {
+        <div class="alert alert-warning">
+            <p>Puedes cancelar tu cita programada indicando el motivo correspondiente.</p>
+        </div>
+        <form asp-action="Action" asp-route-id="@Model.Cita.IdCita" method="post" class="form-panel">
+            <input type="hidden" name="Accion" value="cancelar" />
+            <div class="form-field">
+                <label for="motivoCancelCliente">Motivo de la cancelación (obligatorio, máx. 200 caracteres)</label>
+                <textarea id="motivoCancelCliente" name="Motivo" required maxlength="200" rows="3" placeholder="Indica el motivo de la cancelación..."></textarea>
+            </div>
+            <button type="submit" class="btn btn-danger">Cancelar mi cita</button>
+        </form>
+    }
+
+    @* Acciones de Gestión (Propietario / Encargado) *@
+    @if (Model.Gestion)
+    {
+        @if (Model.Cita.Estado == "pendiente")
+        {
+            <div class="grid">
+                <div>
+                    <h3>Confirmar cita</h3>
+                    <p class="text-muted">Revalida la disponibilidad del empleado antes de cambiar a confirmada.</p>
+                    <form asp-action="Action" asp-route-id="@Model.Cita.IdCita" method="post">
+                        <input type="hidden" name="Accion" value="confirmar" />
+                        <button type="submit" class="btn btn-primary">Confirmar reserva</button>
+                    </form>
+                </div>
+                <div>
+                    <h3>Rechazar cita</h3>
+                    <p class="text-muted">Rechaza la solicitud de cita y registra el motivo.</p>
+                    <form asp-action="Action" asp-route-id="@Model.Cita.IdCita" method="post">
+                        <input type="hidden" name="Accion" value="rechazar" />
+                        <div class="form-field">
+                            <label for="motivoRechazo">Motivo de rechazo</label>
+                            <textarea id="motivoRechazo" name="Motivo" required maxlength="200" rows="2" placeholder="Motivo del rechazo..."></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-danger">Rechazar solicitud</button>
+                    </form>
+                </div>
+            </div>
+        }
+        else if (Model.Cita.Estado == "confirmada" && Model.Atenciones.Count == 0)
+        {
+            <h3>Cancelar cita confirmada</h3>
+            <p class="text-muted">Cancela la cita antes del inicio de la atención.</p>
+            <form asp-action="Action" asp-route-id="@Model.Cita.IdCita" method="post" class="form-panel">
+                <input type="hidden" name="Accion" value="cancelar" />
+                <div class="form-field">
+                    <label for="motivoCancelGestion">Motivo de cancelación</label>
+                    <textarea id="motivoCancelGestion" name="Motivo" required maxlength="200" rows="2" placeholder="Motivo de cancelación por administración..."></textarea>
+                </div>
+                <button type="submit" class="btn btn-danger">Cancelar cita</button>
+            </form>
+        }
+    }
+
+    @* Acciones de Trabajador (Empleado asignado) *@
+    @if (Model.Trabajador)
+    {
+        @if (Model.Cita.Estado == "confirmada" && Model.Atenciones.Count == 0)
+        {
+            <h3>Iniciar atención</h3>
+            <p class="text-muted">Registra el inicio de la atención presencial el día programado.</p>
+            <form asp-action="Action" asp-route-id="@Model.Cita.IdCita" method="post">
+                <input type="hidden" name="Accion" value="iniciar" />
+                <div class="form-field">
+                    <label for="obsInicio">Observación inicial (opcional)</label>
+                    <input type="text" id="obsInicio" name="Motivo" maxlength="200" placeholder="Nota inicial..." />
+                </div>
+                <button type="submit" class="btn btn-primary">Iniciar atención ahora</button>
+            </form>
+        }
+        else if (Model.Atenciones.Any(a => a.FinReal == null))
+        {
+            <h3>Finalizar atención</h3>
+            <p class="text-muted">Cierra la atención presencial en curso y completa la cita atómicamente.</p>
+            <form asp-action="Action" asp-route-id="@Model.Cita.IdCita" method="post">
+                <input type="hidden" name="Accion" value="finalizar" />
+                <div class="form-field">
+                    <label for="obsFin">Observación final (opcional)</label>
+                    <input type="text" id="obsFin" name="Motivo" maxlength="200" placeholder="Observaciones de la atención realizada..." />
+                </div>
+                <button type="submit" class="btn btn-primary">Finalizar atención y completar cita</button>
+            </form>
+        }
+    }
+
+    @if (Model.Cita.Estado is "completada" or "cancelada")
+    {
+        <p class="text-muted">Esta cita se encuentra en estado <strong>@Model.Cita.Estado</strong>. No admite más transiciones.</p>
+    }
+</section>
+
+    @if (Model.Cliente || (Model.Gestion && User.HasClaim("permission", "registrarPagos")))
+    {
+        <p>
+            <a asp-controller="Pagos" asp-action="Index" asp-route-idCita="@Model.Cita.IdCita" class="btn btn-secondary">Pagos y saldo</a>
+        </p>
+    }
+
+<p>
+    <a asp-action="Index" class="btn btn-secondary">Volver al listado de reservas</a>
+</p>

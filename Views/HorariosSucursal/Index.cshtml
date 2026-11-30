@@ -1,0 +1,7 @@
+@model List<HairFlow.Models.HorarioSucursal>
+@{ViewData["Title"]="Horarios de sucursal";string[] dias=["","Lunes","Martes","Miércoles","Jueves","Viernes","Sábado","Domingo"];}
+<h1>Horarios de sucursal</h1><p>Sin horario de apertura, el día no ofrece disponibilidad.</p>
+<a class="btn" asp-action="Edit" asp-route-sucursalId="@Context.Request.Query["sucursalId"]">Registrar horario</a>
+<ul>@foreach(var h in Model){<li>@(h.DiaSemana>=1&&h.DiaSemana<=7?dias[h.DiaSemana]:"Día inválido") · @h.HoraApertura — @h.HoraCierre <a asp-action="Edit" asp-route-sucursalId="@h.IdSucursal" asp-route-diaSemana="@h.DiaSemana">Editar</a></li>}</ul>
+
+<a asp-controller="Bajas" asp-action="Index" asp-route-tipo="apertura" class="btn btn-secondary">Desactivar, reactivar y consultar historial</a>

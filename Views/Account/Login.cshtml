@@ -1,0 +1,24 @@
+@model HairFlow.ViewModels.LoginViewModel
+@{ ViewData["Title"] = "Iniciar sesión"; }
+<section class="hero">
+    <p class="eyebrow">TU CUENTA HAIRFLOW</p>
+    <h1>Iniciar sesión</h1>
+    @if (TempData["Success"] is string message) { <p role="status" class="alert alert-success">@message</p> }
+    <form asp-action="Login" method="post" class="form-panel">
+        <div asp-validation-summary="All" class="alert alert-error" role="alert"></div>
+        <input asp-for="ReturnUrl" type="hidden" />
+        <div class="form-field">
+            <label asp-for="Correo"></label>
+            <input asp-for="Correo" autocomplete="username" required aria-describedby="correo-error" />
+            <span asp-validation-for="Correo" id="correo-error"></span>
+        </div>
+        <div class="form-field">
+            <label asp-for="Contrasena"></label>
+            <input name="Contrasena" id="Contrasena" type="password" autocomplete="current-password" required maxlength="72" aria-describedby="clave-error" />
+            <span asp-validation-for="Contrasena" id="clave-error"></span>
+        </div>
+        <button type="submit" class="btn btn-primary">Entrar</button>
+    </form>
+</section>
+
+<a asp-action="Register">Crear una cuenta</a>

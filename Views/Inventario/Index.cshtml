@@ -1,0 +1,142 @@
+@model HairFlow.ViewModels.InventarioIndexViewModel
+@{
+    ViewData["Title"] = "Inventario";
+    var statusMessage = TempData["StatusMessage"] as string;
+}
+<section class="catalog-page">
+    <p class="eyebrow">GESTIÓN DE PRODUCTOS</p>
+    <h1>Inventario</h1>
+    <p>Los productos pertenecen a la barbería. Registra entradas y salidas por sucursal; el saldo se actualiza mediante el trigger y cada movimiento queda en el historial.</p>
+
+    @if (!string.IsNullOrWhiteSpace(statusMessage))
+    {
+        <p class="alert-success" role="status">@statusMessage</p>
+    }
+
+    @if (Model.Barberias.Count == 0)
+    {
+        <p class="empty-state">No tienes barberías o sucursales con permiso vigente para administrar inventario.</p>
+    }
+    else
+    {
+        <form method="get" asp-action="Index" class="form-panel">
+            <div class="form-grid">
+                <div class="form-field">
+                    <label for="barberiaId">Barbería</label>
+                    <select id="barberiaId" name="barberiaId">
+                        <option value="">Selecciona una barbería</option>
+                        @foreach (var business in Model.Barberias)
+                        {
+                            <option value="@business.Id" selected="@(Model.BarberiaId == business.Id)">@business.Nombre</option>
+                        }
+                    </select>
+                </div>
+                <div class="form-field">
+                    <label for="sucursalId">Sucursal para consultar existencias</label>
+                    <select id="sucursalId" name="sucursalId" disabled="@(Model.BarberiaId is null || Model.Sucursales.Count == 0)">
+                        <option value="">Selecciona una sucursal</option>
+                        @foreach (var branch in Model.Sucursales)
+                        {
+                            <option value="@branch.Id" selected="@(Model.SucursalId == branch.Id)">@branch.Nombre</option>
+                        }
+                    </select>
+                    @if (Model.BarberiaId.HasValue && Model.Sucursales.Count == 0)
+                    {
+                        <span class="form-hint">No hay sucursales disponibles con tu permiso actual.</span>
+                    }
+                </div>
+            </div>
+            <button type="submit" class="btn btn-primary">Consultar</button>
+        </form>
+
+        @if (Model.BarberiaId.HasValue)
+        {
+            <section class="panel" aria-labelledby="product-list-title">
+                <div class="form-actions">
+                    <h2 id="product-list-title">Productos</h2>
+                    @if (Model.SucursalId.HasValue)
+                    {
+                        <a asp-action="Movimientos" asp-route-sucursalId="@Model.SucursalId" class="btn btn-secondary">Historial de movimientos</a>
+                    }
+                    <a asp-action="Create" asp-route-barberiaId="@Model.BarberiaId" class="btn btn-primary">Crear producto</a>
+                </div>
+                <p class="text-muted">
+                    @if (Model.SucursalId.HasValue)
+                    {
+                        <span>Existencias registradas en @Model.SucursalNombre. Si no existe un registro, se indica expresamente; no se supone stock cero.</span>
+                    }
+                    else
+                    {
+                        <span>Selecciona una sucursal para consultar sus existencias.</span>
+                    }
+                </p>
+                @if (Model.Productos.Count == 0)
+                {
+                    <p class="empty-state">Esta barbería todavía no tiene productos registrados.</p>
+                }
+                else
+                {
+                    <div class="table-responsive" tabindex="0" role="region" aria-label="Productos y existencias de la sucursal">
+                        <table>
+                            <caption>Productos de la barbería y existencias por sucursal</caption>
+                            <thead>
+                                <tr>
+                                    <th scope="col">Producto</th>
+                                    <th scope="col">Unidad</th>
+                                    <th scope="col">Existencia</th>
+                                    <th scope="col">Estado</th>
+                                    <th scope="col">Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var product in Model.Productos)
+                                {
+                                    <tr>
+                                        <th scope="row">@product.Nombre</th>
+                                        <td>@product.Unidad</td>
+                                        <td class="text-number">
+                                            @if (!Model.SucursalId.HasValue)
+                                            {
+                                                <span>Selecciona sucursal</span>
+                                            }
+                                            else if (product.Stock.HasValue)
+                                            {
+                                                @product.Stock.Value
+                                            }
+                                            else
+                                            {
+                                                <span>Sin registro</span>
+                                            }
+                                        </td>
+                                        <td>@(product.Activo ? "Activo" : "Inactivo")</td>
+                                        <td>
+                                            <div class="form-actions">
+                                                <a asp-action="Edit" asp-route-id="@product.IdProducto" class="btn btn-secondary">Editar</a>
+                                                @if (Model.SucursalId.HasValue)
+                                                {
+                                                    @if (product.Activo && Model.PuedeRegistrarMovimientos)
+                                                    {
+                                                    <a asp-action="RegistrarMovimiento" asp-route-productoId="@product.IdProducto" asp-route-sucursalId="@Model.SucursalId" class="btn btn-secondary">Registrar movimiento</a>
+                                                    }
+                                                    <a asp-action="Movimientos" asp-route-productoId="@product.IdProducto" asp-route-sucursalId="@Model.SucursalId" class="btn btn-secondary">Ver historial</a>
+                                                }
+                                                @if (product.Activo)
+                                                {
+                                                    <a asp-action="Desactivar" asp-route-id="@product.IdProducto" class="btn btn-danger">Desactivar</a>
+                                                }
+                                                else
+                                                {
+                                                    <a asp-action="Reactivar" asp-route-id="@product.IdProducto" class="btn btn-secondary">Reactivar</a>
+                                                }
+                                            </div>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </section>
+        }
+    }
+</section>

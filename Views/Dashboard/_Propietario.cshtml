@@ -1,0 +1,12 @@
+@model HairFlow.ViewModels.DashboardViewModel
+<section class="panel">
+    <h2>Gestiona tus negocios</h2>
+    <a asp-controller="Estadisticas" asp-action="Index" class="btn btn-secondary">Estadísticas</a>
+    <a asp-controller="Reservas" asp-action="Index" class="btn">Gestionar reservas</a>
+    <a asp-controller="Barberias" asp-action="Index" class="btn btn-secondary">Mis barberías</a>
+    <a asp-controller="Sucursales" asp-action="Index" class="btn btn-secondary">Mis sucursales</a>
+    @if (User.HasClaim("permission", "gestionarInventario"))
+    {
+        <a asp-controller="Inventario" asp-action="Index" class="btn btn-secondary">Inventario</a>
+    }
+</section>

@@ -1,0 +1,8 @@
+@model HairFlow.ViewModels.EmpleadoForm
+@{ViewData["Title"]="Ficha de empleado";}
+<h1>Ficha de empleado</h1><form method="post" action="@(Context.Request.PathBase+Context.Request.Path+Context.Request.QueryString)" asp-antiforgery="true" class="form-panel"><div asp-validation-summary="All" role="alert"></div>
+<div class="form-field"><label asp-for="Nombre"></label><input asp-for="Nombre" /><span asp-validation-for="Nombre"></span></div>
+<div class="form-field"><label asp-for="Apellido"></label><input asp-for="Apellido" /><span asp-validation-for="Apellido"></span></div>
+<div class="form-field"><label asp-for="Especialidad"></label><input asp-for="Especialidad" /><span asp-validation-for="Especialidad"></span></div>
+<div class="form-field"><label asp-for="Telefono"></label><input asp-for="Telefono" /><span asp-validation-for="Telefono"></span></div>
+<label class="choice-label"><input asp-for="Activo" />Activo</label><button type="submit">Guardar</button></form>

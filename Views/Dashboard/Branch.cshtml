@@ -1,0 +1,12 @@
+@model HairFlow.Models.Sucursal
+@{ ViewData["Title"] = "Sucursal"; }
+<h1>@Model.Nombre</h1>
+<section class="panel" aria-label="Datos de la sucursal">
+    <dl>
+        <dt>Dirección</dt><dd>@Model.Direccion</dd>
+        <dt>Ciudad</dt><dd>@Model.Ciudad</dd>
+        <dt>Zona</dt><dd>@(Model.Zona ?? "Sin registrar")</dd>
+        <dt>Teléfono</dt><dd>@(Model.Telefono ?? "Sin registrar")</dd>
+    </dl>
+</section>
+<a asp-action="Index" class="btn btn-secondary">Volver al panel</a>

@@ -1,0 +1,129 @@
+@model HairFlow.ViewModels.MapViewModel
+@{
+    ViewData["Title"] = "Mapa interactivo";
+}
+
+<p class="eyebrow">EXPLORACIÓN GEOGRÁFICA</p>
+<h1>Mapa de barberías y sucursales</h1>
+<p>Encuentra barberías cercanas, consulta sus servicios y reserva directamente desde el mapa. Las distancias se calculan únicamente cuando decides compartir tu ubicación.</p>
+
+<form method="get" asp-action="Mapa" class="form-panel" aria-label="Filtros del mapa">
+    <div class="form-grid">
+        <div class="form-field">
+            <label asp-for="Filter.Texto">Nombre de barbería o sucursal</label>
+            <input asp-for="Filter.Texto" placeholder="Ej. Central, Urbano..." maxlength="100" />
+        </div>
+        <div class="form-field">
+            <label asp-for="Filter.Servicio">Servicio</label>
+            <select asp-for="Filter.Servicio">
+                <option value="">Todos los servicios</option>
+                @foreach (var s in Model.ServiciosDisponibles)
+                {
+                    <option value="@s" selected="@(Model.Filter.Servicio == s)">@s</option>
+                }
+            </select>
+        </div>
+    </div>
+    <div class="form-actions">
+        <button type="submit" class="btn btn-primary">Filtrar mapa</button>
+        @if (Model.SucursalesConUbicacion.Count > 0)
+        {
+            <button type="button" id="btn-geolocalizacion" class="btn btn-secondary">Usar mi ubicación</button>
+        }
+        <a asp-action="Mapa" class="btn btn-secondary">Limpiar filtros</a>
+        <a asp-action="Index" class="btn btn-secondary">Ver listado tradicional</a>
+    </div>
+</form>
+
+@if (Model.SucursalesConUbicacion.Count > 0)
+{
+    <div id="geolocalizacion-estado" class="alert" hidden aria-live="polite"></div>
+}
+
+<div class="map-layout">
+    <div>
+        @if (Model.SucursalesConUbicacion.Count > 0)
+        {
+            <div id="mapa-hairflow" role="region" aria-label="Mapa interactivo de OpenStreetMap"></div>
+            <p id="mapa-no-markers" class="empty-state" hidden role="status" aria-live="polite">
+                No se pudieron cargar ubicaciones válidas para mostrar en el mapa.
+            </p>
+        }
+        else
+        {
+            <section class="empty-state" role="status" aria-live="polite">
+                <h2>Sin sucursales con ubicación válida</h2>
+                <p>
+                    No hay sucursales activas con coordenadas geográficas válidas para estos filtros.
+                    No se asignan ubicaciones automáticamente.
+                </p>
+            </section>
+        }
+    </div>
+
+    <aside class="map-sidebar" aria-label="Listado de sucursales encontradas">
+        @if (Model.SucursalesConUbicacion.Count == 0 && Model.SucursalesSinUbicacion.Count == 0)
+        {
+            <p class="empty-state">No se encontraron barberías activas con los filtros especificados.</p>
+        }
+
+        @if (Model.SucursalesConUbicacion.Count > 0)
+        {
+            <h2>En el mapa (@Model.SucursalesConUbicacion.Count)</h2>
+            @foreach (var b in Model.SucursalesConUbicacion)
+            {
+                <article class="branch-map-card" data-branch-id="@b.IdSucursal">
+                    <h3>@b.BarberiaNombre · @b.SucursalNombre</h3>
+                    <p class="text-muted">@b.Direccion@(b.Zona != null ? $", {b.Zona}" : ""), @b.Ciudad</p>
+                    <span class="badge badge-gold branch-distance" hidden></span>
+                    <p>
+                        @(b.Calificacion.HasValue ? $"★ {b.Calificacion.Value:0.0}/5 · {b.Opiniones} opiniones" : "Sin valoraciones aún")
+                    </p>
+                    @if (b.Servicios.Count > 0)
+                    {
+                        <p class="form-hint">Servicios: @string.Join(", ", b.Servicios)</p>
+                    }
+                    <div class="form-actions">
+                        <a asp-controller="Reservas" asp-action="Create" asp-route-sucursalId="@b.IdSucursal" class="btn btn-primary">Reservar cita</a>
+                        <a asp-action="Details" asp-route-id="@b.IdBarberia" class="btn btn-secondary">Detalles</a>
+                    </div>
+                </article>
+            }
+        }
+
+        @if (Model.SucursalesSinUbicacion.Count > 0)
+        {
+            <h2>Sin ubicación válida (@Model.SucursalesSinUbicacion.Count)</h2>
+            <p class="text-muted form-hint">Sucursales activas sin un par completo de coordenadas dentro de los rangos geográficos válidos:</p>
+            @foreach (var b in Model.SucursalesSinUbicacion)
+            {
+                <article class="branch-map-card">
+                    <span class="badge badge-muted">Pendiente de geolocalización</span>
+                    <h3>@b.BarberiaNombre · @b.SucursalNombre</h3>
+                    <p class="text-muted">@b.Direccion@(b.Zona != null ? $", {b.Zona}" : ""), @b.Ciudad</p>
+                    <p>
+                        @(b.Calificacion.HasValue ? $"★ {b.Calificacion.Value:0.0}/5 · {b.Opiniones} opiniones" : "Sin valoraciones aún")
+                    </p>
+                    <div class="form-actions">
+                        <a asp-controller="Reservas" asp-action="Create" asp-route-sucursalId="@b.IdSucursal" class="btn btn-primary">Reservar cita</a>
+                        <a asp-action="Details" asp-route-id="@b.IdBarberia" class="btn btn-secondary">Detalles</a>
+                    </div>
+                </article>
+            }
+        }
+    </aside>
+</div>
+
+@if (Model.SucursalesConUbicacion.Count > 0)
+{
+    <script id="map-branches-json" type="application/json">@Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.SucursalesConUbicacion, new System.Text.Json.JsonSerializerOptions { PropertyNamingPolicy = System.Text.Json.JsonNamingPolicy.CamelCase }))</script>
+}
+
+@section Scripts {
+    @if (Model.SucursalesConUbicacion.Count > 0)
+    {
+        <link rel="stylesheet" href="~/lib/leaflet/leaflet.css" asp-append-version="true" />
+        <script src="~/lib/leaflet/leaflet.js" asp-append-version="true"></script>
+        <script src="~/js/mapa.js" asp-append-version="true"></script>
+    }
+}

@@ -1,0 +1,14 @@
+@model HairFlow.ViewModels.BranchManagement
+@{ ViewData["Title"] = Model.Sucursal.Nombre; }
+<h1>@Model.Sucursal.Nombre</h1><p>@Model.Sucursal.Direccion · @Model.Sucursal.Ciudad</p><p>@(Model.Sucursal.Activo ? "Activa" : "Inactiva")</p>
+<div class="form-actions"><a asp-action="Edit" asp-route-id="@Model.Sucursal.IdSucursal" class="btn">Editar sucursal</a>
+@if (Model.Owner) { <a asp-controller="Assignments" asp-action="Index" asp-route-sucursalId="@Model.Sucursal.IdSucursal" class="btn btn-secondary">Gestionar equipo</a> }</div>
+<h2>Precios y duración</h2>
+<a asp-controller="Ofertas" asp-action="Edit" asp-route-sucursalId="@Model.Sucursal.IdSucursal" class="btn btn-secondary">Añadir servicio a la sucursal</a>
+@if (Model.Ofertas.Count == 0) { <p class="empty-state">Sin servicios asignados. El propietario debe crear primero el catálogo de la barbería.</p> }
+<div class="grid">@foreach (var o in Model.Ofertas) { <article class="card"><h3>@o.Nombre</h3><p>Precio: @o.Precio.ToString("0.00") · @o.Duracion minutos</p><p>@(o.Activo ? "Activo" : "Inactivo")</p><a asp-controller="Ofertas" asp-action="Edit" asp-route-sucursalId="@Model.Sucursal.IdSucursal" asp-route-id="@o.Id">Editar oferta</a></article> }</div>
+<a asp-action="Index">Volver a sucursales</a>
+
+<a asp-controller="Empleados" asp-action="Index" asp-route-sucursalId="@Model.Sucursal.IdSucursal" class="btn btn-secondary">Administrar empleados</a>
+
+<a asp-controller="HorariosSucursal" asp-action="Index" asp-route-sucursalId="@Model.Sucursal.IdSucursal" class="btn btn-secondary">Horarios de apertura</a>

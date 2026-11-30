@@ -1,0 +1,45 @@
+@model HairFlow.ViewModels.InventarioMovimientoForm
+@{
+    ViewData["Title"] = "Registrar movimiento";
+}
+<section class="catalog-page">
+    <p class="eyebrow">INVENTARIO · @Model.SucursalNombre</p>
+    <h1>Registrar movimiento</h1>
+    <p><strong>@Model.ProductoNombre</strong> · @Model.SucursalNombre</p>
+    @if (Model.StockActual.HasValue)
+    {
+        <p>Existencia actual: <span class="text-number">@Model.StockActual.Value</span></p>
+    }
+    else
+    {
+        <p class="text-muted">Este producto aún no tiene registro de existencias en la sucursal. La primera entrada iniciará el registro en cero y el movimiento actualizará el saldo mediante el trigger.</p>
+    }
+    <form method="post" asp-action="RegistrarMovimiento" asp-route-productoId="@Model.ProductoId" asp-route-sucursalId="@Model.SucursalId" class="form-panel">
+        <div asp-validation-summary="All" role="alert"></div>
+        <div class="form-grid">
+            <div class="form-field">
+                <label asp-for="Tipo">Tipo de movimiento</label>
+                <select asp-for="Tipo" aria-describedby="Tipo-error" aria-invalid="@(ViewData.ModelState["Tipo"]?.Errors.Count > 0 ? "true" : null)">
+                    <option value="entrada">Entrada</option>
+                    <option value="salida">Salida</option>
+                </select>
+                <span asp-validation-for="Tipo" id="Tipo-error"></span>
+            </div>
+            <div class="form-field">
+                <label asp-for="Cantidad">Cantidad (mayor que cero)</label>
+                <input asp-for="Cantidad" type="number" min="1" step="1" aria-describedby="Cantidad-error" aria-invalid="@(ViewData.ModelState["Cantidad"]?.Errors.Count > 0 ? "true" : null)" />
+                <span asp-validation-for="Cantidad" id="Cantidad-error"></span>
+            </div>
+            <div class="form-field">
+                <label asp-for="Motivo">Motivo (opcional)</label>
+                <input asp-for="Motivo" maxlength="150" aria-describedby="Motivo-error" aria-invalid="@(ViewData.ModelState["Motivo"]?.Errors.Count > 0 ? "true" : null)" />
+                <span asp-validation-for="Motivo" id="Motivo-error"></span>
+            </div>
+        </div>
+        <p class="form-hint">El saldo lo actualiza el trigger de movimientos. Las salidas se validan contra las existencias dentro de una transacción.</p>
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Guardar movimiento</button>
+            <a asp-action="Index" asp-route-sucursalId="@Model.SucursalId" class="btn btn-secondary">Volver a inventario</a>
+        </div>
+    </form>
+</section>

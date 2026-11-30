@@ -1,0 +1,176 @@
+@model HairFlow.ViewModels.SearchForm
+@{
+    ViewData["Title"] = "Buscar barberías";
+    var selectedCut = Model.CortesDisponibles.FirstOrDefault(c => c.ServicioId == Model.ServicioId);
+}
+<section class="catalog-page hf:text-hf-text">
+    <header class="catalog-intro">
+        <div class="catalog-intro-copy">
+            <p class="eyebrow">HAIRFLOW · DIRECTORIO</p>
+            <h1>Encuentra tu próxima barbería</h1>
+            <p>Explora barberías, revisa sus sucursales y elige dónde reservar.</p>
+        </div>
+        <a asp-action="Mapa" class="btn btn-secondary catalog-map-link">
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"></path>
+                <circle cx="12" cy="10" r="2.5"></circle>
+            </svg>
+            <span class="catalog-map-link-copy">
+                <span class="catalog-map-link-title">Explorar en el mapa</span>
+                <span class="catalog-map-link-description">Ver barberías y sucursales</span>
+            </span>
+        </a>
+    </header>
+
+    <section class="cut-selector catalog-cut-selector" aria-labelledby="cut-selector-title">
+        <div class="catalog-section-heading">
+            <div>
+                <p class="eyebrow">SELECCIÓN VISUAL</p>
+                <h2 id="cut-selector-title">¿Qué corte buscas?</h2>
+                <p class="text-muted">Cada tarjeta corresponde a un servicio activo registrado y a sucursales con oferta activa.</p>
+            </div>
+        </div>
+
+        @if (Model.CortesDisponibles.Count == 0)
+        {
+            <p class="empty-state">No hay servicios de corte activos con sucursales que los ofrezcan.</p>
+        }
+        else
+        {
+            <form method="get" asp-action="Index" class="cut-selector-form">
+                <input asp-for="Texto" id="CutSelectorTexto" type="hidden" />
+                <input asp-for="Ubicacion" id="CutSelectorUbicacion" type="hidden" />
+                <input asp-for="Servicio" id="CutSelectorServicio" type="hidden" />
+                <input asp-for="Minima" id="CutSelectorMinima" type="hidden" />
+                <fieldset class="cut-style-fieldset">
+                    <legend class="hf:sr-only">Selecciona un servicio de corte</legend>
+                    <div class="grid cut-style-grid">
+                        @foreach (var cut in Model.CortesDisponibles)
+                        {
+                            <label class="cut-style-card">
+                                <input type="radio" name="ServicioId" value="@cut.ServicioId" checked="@(Model.ServicioId == cut.ServicioId)" required />
+                                <span class="cut-style-art" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                        <circle cx="6" cy="6" r="3"></circle>
+                                        <circle cx="6" cy="18" r="3"></circle>
+                                        <path d="m8.12 8.12 12.02 12.02M14.47 9.53l5.67-5.67M8.12 15.88l3.53-3.53"></path>
+                                    </svg>
+                                    <span>Sin fotografía disponible</span>
+                                </span>
+                                <span class="cut-style-name">@cut.Nombre</span>
+                                <span class="cut-style-provider">@cut.BarberiaNombre</span>
+                                @if (!string.IsNullOrWhiteSpace(cut.Descripcion))
+                                {
+                                    <span class="cut-style-description">@cut.Descripcion</span>
+                                }
+                            </label>
+                        }
+                    </div>
+                </fieldset>
+                <div class="form-actions cut-selector-actions">
+                    <button type="submit" class="btn btn-primary">Ver sucursales compatibles</button>
+                    @if (Model.ServicioId.HasValue)
+                    {
+                        <a asp-action="Index" asp-route-Texto="@Model.Texto" asp-route-Ubicacion="@Model.Ubicacion" asp-route-Servicio="@Model.Servicio" asp-route-Minima="@Model.Minima" class="btn btn-secondary">Quitar selección</a>
+                    }
+                </div>
+            </form>
+        }
+    </section>
+
+    <div class="catalog-results-heading">
+        <h2>Barberías</h2>
+        @if (selectedCut is not null)
+        {
+            <p class="text-muted">Sucursales con oferta activa de «@selectedCut.Nombre». Calificación general real primero cuando existe.</p>
+        }
+        else
+        {
+            <p class="text-muted">Calificaciones y sucursales según los datos disponibles.</p>
+        }
+    </div>
+
+    @if (Model.Results.Count == 0 && ViewData.ModelState.IsValid)
+    {
+        <div class="empty-state">
+            <p>@(Model.ServicioId.HasValue ? "No encontramos sucursales activas que ofrezcan este servicio con los filtros actuales." : "No encontramos barberías con estos filtros.")</p>
+            <a asp-action="Index" class="btn btn-secondary">Ver todas las barberías</a>
+        </div>
+    }
+
+    <div class="grid catalog-results">
+        @foreach (var b in Model.Results)
+        {
+            <article class="card catalog-card">
+                <header class="catalog-card-header">
+                    <div class="catalog-card-title">
+                        <p class="eyebrow">BARBERÍA</p>
+                        <h2>@b.Nombre</h2>
+                    </div>
+                    @if (b.Calificacion.HasValue)
+                    {
+                        <p class="catalog-rating">
+                            <span class="catalog-rating-star" aria-hidden="true">★</span>
+                            <span>@($"{b.Calificacion:0.0}/5 · {b.Opiniones} opiniones")</span>
+                        </p>
+                    }
+                    else
+                    {
+                        <p class="catalog-rating catalog-rating-empty">Sin valoraciones</p>
+                    }
+                </header>
+
+                @if (!string.IsNullOrWhiteSpace(b.Descripcion))
+                {
+                    <p class="catalog-card-description">@b.Descripcion</p>
+                }
+
+                @if (b.Sucursales.Count > 0)
+                {
+                    <ul class="catalog-branch-list">
+                        @foreach (var branch in b.Sucursales)
+                        {
+                            <li class="catalog-branch">
+                                <div>
+                                    <h3>@branch.Nombre</h3>
+                                    <address>
+                                        <span>@branch.Direccion</span>
+                                        @if (!string.IsNullOrWhiteSpace(branch.Zona))
+                                        {
+                                            <span>@branch.Zona</span>
+                                        }
+                                        <span>@branch.Ciudad</span>
+                                    </address>
+                                </div>
+                                <a asp-controller="Reservas" asp-action="Create" asp-route-sucursalId="@branch.Id" asp-route-ofertaId="@branch.IdSucursalServicio" class="btn btn-primary">Reservar</a>
+                            </li>
+                        }
+                    </ul>
+                }
+                else
+                {
+                    <p class="text-muted">Esta barbería no tiene sucursales activas disponibles.</p>
+                }
+
+                <footer class="catalog-card-footer">
+                    <a asp-action="Details" asp-route-id="@b.Id">Ver barbería y servicios</a>
+                </footer>
+            </article>
+        }
+    </div>
+
+    <nav class="site-nav catalog-pagination" aria-label="Páginas de resultados">
+        @if (Model.Page > 1)
+        {
+            <a asp-action="Index" asp-route-Page="@(Model.Page - 1)" asp-route-Texto="@Model.Texto" asp-route-Ubicacion="@Model.Ubicacion" asp-route-Servicio="@Model.Servicio" asp-route-ServicioId="@Model.ServicioId" asp-route-Minima="@Model.Minima">Anterior</a>
+        }
+        @if (Model.HasNext)
+        {
+            <a asp-action="Index" asp-route-Page="@(Model.Page + 1)" asp-route-Texto="@Model.Texto" asp-route-Ubicacion="@Model.Ubicacion" asp-route-Servicio="@Model.Servicio" asp-route-ServicioId="@Model.ServicioId" asp-route-Minima="@Model.Minima">Siguiente</a>
+        }
+    </nav>
+</section>
+
+@section Scripts {
+    <script src="~/js/catalog-header-search.js" asp-append-version="true" defer></script>
+}

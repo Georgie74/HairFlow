@@ -1,0 +1,153 @@
+@model HairFlow.ViewModels.StatisticsViewModel
+@{ ViewData["Title"] = "Estadísticas"; var r = Model.Reporte; }
+<section class="catalog-page">
+    <p class="eyebrow">PROPIETARIO · PROBABILIDAD Y ESTADÍSTICA</p>
+    <h1>Estadísticas de tus barberías</h1>
+    <p>Datos de citas reales. Una observación es una cita, no un cliente ni un pago.</p>
+    <form method="get" class="form-panel">
+        <div class="form-grid">
+            <div class="form-field"><label for="BarberiaId">Barbería</label>
+                <select id="BarberiaId" name="BarberiaId">
+                    <option value="">Todas mis barberías</option>
+                    @foreach(var item in Model.Barberias) { <option value="@item.Id" selected="@(Model.Filtro.BarberiaId == item.Id)">@item.Nombre</option> }
+                </select>
+            </div>
+            <div class="form-field"><label for="SucursalId">Sucursal</label>
+                <select id="SucursalId" name="SucursalId">
+                    <option value="">Todas las sucursales del filtro</option>
+                    @foreach(var item in Model.Sucursales) { <option value="@item.Id" selected="@(Model.Filtro.SucursalId == item.Id)">@item.Nombre</option> }
+                </select>
+                <small>Al cambiar de barbería, selecciona todas las sucursales y aplica el filtro para actualizar esta lista.</small>
+            </div>
+            <div class="form-field"><label for="Desde">Desde (fecha de cita)</label><input id="Desde" name="Desde" type="date" value="@Model.Filtro.Desde?.ToString("yyyy-MM-dd")" required /></div>
+            <div class="form-field"><label for="Hasta">Hasta, inclusive</label><input id="Hasta" name="Hasta" type="date" value="@Model.Filtro.Hasta?.ToString("yyyy-MM-dd")" required /></div>
+            <div class="form-field">
+                <label for="n">n · reservas del escenario binomial</label>
+                <input id="n" name="n" type="number" min="1" max="1000" step="1" value="@Model.N" aria-describedby="n-help" />
+                <small id="n-help">Opcional; entero de 1 a 1000.</small>
+            </div>
+            <div class="form-field">
+                <label for="k">k · cancelaciones exactas</label>
+                <input id="k" name="k" type="number" min="0" max="1000" step="1" value="@Model.K" aria-describedby="k-help" />
+                <small id="k-help">Opcional; entero entre 0 y n.</small>
+            </div>
+        </div>
+        <p class="text-muted">Días cerrados hasta ayer, hora de Bolivia. Máximo 366 días; incluye historial de sucursales inactivas. Completa n y k para calcular el escenario binomial.</p>
+        <button class="btn btn-primary" type="submit">Aplicar filtros y calcular</button>
+    </form>
+    @if(Model.Error is not null) { <p class="alert alert-error" role="alert">@Model.Error</p> }
+    @if(Model.ErrorBinomial is not null) { <p class="alert alert-error" role="alert">@Model.ErrorBinomial</p> }
+    @if(r is not null)
+    {
+        <section class="panel">
+            <h2>Precio reservado de citas completadas</h2>
+            <p>Población: @r.Precios.N citas completadas con precio válido en el período seleccionado. Unidad: bolivianos (Bs.). No representa ingresos cobrados.</p>
+            @if(r.PreciosInvalidos > 0) { <p class="alert alert-warning">@r.PreciosInvalidos precios negativos excluidos por inconsistencia.</p> }
+            @if(r.Precios.N == 0) { <p class="empty-state">Sin observaciones válidas: las medidas descriptivas no son calculables.</p> }
+            else
+            {
+                @if(r.Precios.N == 1) { <p class="alert alert-warning">Solo una observación: la dispersión descriptiva es cero. No permite generalizar ni inferir comportamiento futuro.</p> }
+                <div class="dashboard-grid">
+                    <article class="stat-card"><h3>Media</h3><p>@r.Precios.Media?.ToString("0.##") Bs.</p></article>
+                    <article class="stat-card"><h3>Mediana</h3><p>@r.Precios.Mediana?.ToString("0.##") Bs.</p></article>
+                    <article class="stat-card"><h3>Moda</h3><p>@(r.Precios.Modas.Count == 0 ? "Sin moda" : string.Join(", ",r.Precios.Modas.Select(x=>x.ToString("0.##"))) + " Bs.")</p></article>
+                    <article class="stat-card"><h3>Varianza poblacional</h3><p>@r.Precios.Varianza?.ToString("0.####") Bs.²</p></article>
+                    <article class="stat-card"><h3>Desviación estándar</h3><p>@r.Precios.Desviacion?.ToString("0.####") Bs.</p></article>
+                </div>
+            }
+        </section>
+        <section class="panel">
+            <h2>Resultados de las citas</h2>
+            <p>Total del filtro: @r.Total citas. Resueltas: @r.Resueltas. Pendientes o confirmadas sin resultado resuelto: @r.NoResueltas.</p>
+            <dl><dt>Probabilidad empírica de cancelación, condicionada a cita resuelta</dt>
+                <dd>@(r.Cancelacion is null ? "No calculable: no hay citas resueltas." : r.Cancelacion.Value.ToString("P2"))</dd>
+                <dt>Probabilidad de inasistencia del cliente</dt><dd>No calculable: no hay un registro explícito de inasistencia en el esquema.</dd></dl>
+            <p>Las cancelaciones pueden incluir rechazos. Las ausencias de empleados son laborales; no permiten deducir asistencia de clientes.</p>
+        </section>
+        <section class="panel">
+            <h2>Probabilidad condicional y teorema de Bayes por servicio</h2>
+            <p>Universo: citas resueltas del período (canceladas o completadas). A = “la cita terminó cancelada”. Bⱼ = “la cita corresponde al servicio con IdServicio j”. Los Bⱼ forman una partición mutuamente excluyente y exhaustiva del universo resuelto porque cada cita tiene un único servicio. Pendientes y confirmadas no entran en estos denominadores.</p>
+            @if(r.Resueltas == 0)
+            {
+                <p class="empty-state">No calculable: no hay citas resueltas para estimar probabilidades por servicio.</p>
+            }
+            else
+            {
+                <div class="table-responsive" tabindex="0" role="region" aria-label="Probabilidades condicionales y de Bayes por servicio">
+                    <table>
+                        <caption>A: cancelada. Bⱼ: servicio por IdServicio. Denominador poblacional: @r.Resueltas citas resueltas; canceladas: @r.Canceladas.</caption>
+                        <thead>
+                            <tr>
+                                <th scope="col">Servicio (ID)</th>
+                                <th scope="col">Resueltas del servicio</th>
+                                <th scope="col">Canceladas del servicio</th>
+                                <th scope="col">P(A | Bⱼ)</th>
+                                <th scope="col">P(Bⱼ)</th>
+                                <th scope="col">P(Bⱼ | A), Bayes</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach(var row in r.ProbabilidadesPorServicio)
+                            {
+                                <tr>
+                                    <th scope="row">@row.Servicio (#@row.ServicioId)</th>
+                                    <td>@row.Resueltas</td>
+                                    <td>@row.Canceladas</td>
+                                    <td>@(row.CancelacionCondicional?.ToString("P2") ?? "No calculable")</td>
+                                    <td>@(row.ProbabilidadServicio?.ToString("P2") ?? "No calculable")</td>
+                                    <td>@(row.ServicioDadoCancelacion?.ToString("P2") ?? "No calculable: P(A)=0")</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+                @if(r.Canceladas == 0)
+                {
+                    <p class="alert alert-warning" role="status">La tasa condicional P(A | Bⱼ) sí puede ser cero, pero Bayes no puede calcular P(Bⱼ | A): el denominador P(A) es cero.</p>
+                }
+            }
+        </section>
+        <section class="panel">
+            <h2>Distribución binomial</h2>
+            @if(Model.Binomial is null && Model.ErrorBinomial is null)
+            {
+                <p class="empty-state">Introduce n y k en los filtros para calcular P(X = k).</p>
+            }
+            else if(Model.Binomial is null)
+            {
+                <p class="empty-state">Corrige n y k para calcular el escenario binomial.</p>
+            }
+            else if(Model.Binomial.ProbabilidadEmpirica is null)
+            {
+                <p class="empty-state">No calculable: no hay citas resueltas para estimar la probabilidad empírica de cancelación.</p>
+            }
+            else
+            {
+                <p>p empírica = @Model.Binomial.Canceladas canceladas / @Model.Binomial.Resueltas resueltas = @Model.Binomial.ProbabilidadEmpirica.Value.ToString("P2").</p>
+                <p><strong>P(X = @Model.Binomial.K) = @Model.Binomial.Procedimiento.Resultado</strong></p>
+                <p>El modelo supone independencia entre reservas y una probabilidad de cancelación p constante; describe un escenario y no garantiza un resultado real.</p>
+            }
+        </section>
+        <section class="panel"><h2>Servicios solicitados mediante citas</h2><partial name="_Frequency" model="r.Servicios" /></section>
+        <section class="panel"><h2>Horarios de demanda reservada</h2><p>Franja de inicio de la cita, hora de Bolivia. Se incluyen canceladas, pendientes, confirmadas y completadas.</p><partial name="_Frequency" model="r.Horarios" /></section>
+        <details class="panel statistics-procedure">
+            <summary>Ver procedimiento</summary>
+            <p>Fuente: citas → sucursalservicios → servicios/sucursales, limitada a tus negocios. Fecha programada entre @Model.Filtro.Desde y @Model.Filtro.Hasta, inclusive. Se utiliza el precio guardado en la cita, no el precio actual del catálogo. No se unen pagos ni solicitudes para evitar duplicar citas.</p>
+            @foreach(var p in r.Precios.Procedimientos.Concat(r.Procedimientos))
+            {
+                <article><h3>@p.Nombre</h3><dl><dt>Fórmula</dt><dd>@p.Formula</dd><dt>Sustitución</dt><dd>@p.Sustitucion</dd><dt>Resultado</dt><dd>@p.Resultado</dd><dt>Interpretación</dt><dd>@p.Interpretacion</dd></dl></article>
+            }
+            @foreach(var p in r.ProbabilidadesPorServicio.SelectMany(row=>new[]{row.ProcedimientoCondicional,row.ProcedimientoBayes}))
+            {
+                <article><h3>@p.Nombre</h3><dl><dt>Fórmula</dt><dd>@p.Formula</dd><dt>Sustitución</dt><dd>@p.Sustitucion</dd><dt>Resultado</dt><dd>@p.Resultado</dd><dt>Interpretación</dt><dd>@p.Interpretacion</dd></dl></article>
+            }
+            @if(Model.Binomial is not null)
+            {
+                var p=Model.Binomial.Procedimiento;
+                <article><h3>@p.Nombre</h3><dl><dt>Fórmula</dt><dd>@p.Formula</dd><dt>Sustitución</dt><dd>@p.Sustitucion</dd><dt>Resultado</dt><dd>@p.Resultado</dd><dt>Interpretación</dt><dd>@p.Interpretacion</dd></dl></article>
+            }
+            <p>Valores mostrados redondeados solo para presentación. Son descripciones de la población filtrada; no hay intervalos de confianza ni predicciones. Una población pequeña no permite inferencias fiables.</p>
+        </details>
+    }
+    <a asp-controller="Dashboard" asp-action="Index" asp-route-role="propietario" class="btn btn-secondary">Volver al panel</a>
+</section>

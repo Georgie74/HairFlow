@@ -1,0 +1,74 @@
+# Registro de impactos entre materias
+
+## Defensa portable — 2026-11-23
+Publicación autocontenida sin cambios funcionales ni de diseño. Datos de defensa generados offline a partir del esquema sanitizado anterior a bajas: cuatro cuentas bcrypt ficticias, barbería/sucursal, horarios, servicios, inventario y citas/pago/calificaciones ficticios. Ningún respaldo real incluido. No se crea ni modifica ninguna base local. Importador destinado a otra laptop, limitado a hairflow_defensa inexistente, aborta sin reemplazar ni borrar. Los indicadores sobre esa base son demostraciones sintéticas identificadas, no resultados reales. Compatibilidad de lectura con bddtproy y logins existentes comprobados sin DML. Migración bloqueada fuera del alcance.
+Bloque funcional 2026-11-16: registro cliente, promoción a propietario, asignaciones por sucursal y CRUD lógico de barberías/sucursales/servicios. Solo tablas existentes; precio/duración por sucursal, sin cambiar precioReservado de citas. Auditoría en transacciones. Pruebas de escritura únicamente con ConnectionStrings:HairFlowTests en esquema aislado existente; nunca bddtproy. Sin DDL ni importaciones. Sin cambios de fórmulas Prob/Est.
+| Fecha | Cambio | Progra | Base de Datos | Prob/Est | Estado |
+|---|---|---|---|---|---|
+| 2026-11-15 | Crear estructura MVC y especificaciones iniciales | Sí | Sin cambios SQL | Sin cambios estadísticos | Pendiente de ejecutar en VS Code |
+| 2026-11-16 | Mapear las 32 tablas de docs/bddtproyMod2.sql, autenticación bcrypt, perfiles y paneles con alcance por usuario/sucursal | EF Core y MVC; roles desde usuarioroles, sin inferirlos de usuarios.rol | Sin DDL, migraciones ni importación; escrituras previstas solo en perfil y auditoría, nunca en contrasena | Sin cambios en fórmulas ni indicadores | Plan registrado antes de implementar; conexión y pruebas reales pendientes |
+| 2026-11-16 | Corregir tipos del asistente User Secrets y perfil HTTPS local | PowerShell 5.1 y arranque MVC; pruebas con secretos aislados | Sin conexión ni cambios en MariaDB; admite contraseña local vacía | Sin cambios | Plan registrado antes de implementar |
+
+Bloque empleados/disponibilidad: lectura de horarios, ausencias, descansos, turnos y citas existentes; administración de empleados sin alterar citas ni precios. Sin DDL sobre bddtproy. Pruebas de escritura solo en conexión HairFlowTests aislada. No se define relación habilidad-servicio porque no existe en el esquema.
+
+Horarios de sucursal: altas/ediciones en horariossucursal existente, necesarias para disponibilidad de sucursales nuevas. Sin DDL ni actualización de citas/precios históricos.
+
+## Reservas reales
+Implementar DML autorizado sobre citas, solicitudesreserva y atencionescita; conservar esquema. Historial generado por triggers: completar actor del evento generado, nunca insertar un duplicado. Reservada significa solicitud con cita (puede estar pendiente); sinCupo es intento válido sin disponibilidad, no rechazo administrativo. No inferir abandono ni alterar estadísticas con intentos inválidos. Precio capturado del catálogo en transacción e inmutable al confirmar/cancelar/completar. Tiempos reales del servidor en America/La_Paz. Pruebas de escritura solo con autorización y destino aislado.
+
+## Auditoría y preparación visual — 2026-11-22
+Sin DDL/DML ni cambios de cálculo. Mapa propuesto reutiliza sucursales.latitud/longitud; promedio de sucursal debe distinguirse del promedio actual de barbería. Proximidad en línea recta, no estimación de tiempos. SinCupo/abandonada y muestras estadísticas no se inventan para llenar indicadores. Documentar aprobación de fórmulas antes del módulo Prob/Est.
+
+## Correcciones de integración y conectividad
+Confirmación debe revalidar el intervalo original de cita, excluyendo únicamente su propio ID y manteniendo precio/duración reservados. Motivo limitado a 200 caracteres por las columnas existentes. Sin DDL ni pruebas DML reales. Comprobantes internos PDF por correo tras pago confirmado permanecen en alcance; integración fiscal boliviana requiere definición separada y no convierte un comprobante interno en factura oficial.
+
+| 2026-11-22 | CRUD lógico de productos y consulta de existencias por sucursal | MVC con permisos existentes, alcance por propietario/asignación vigente y auditoría; edición con consulta rastreada y autorización de barbería separada | Solo productos y auditoría en tablas existentes; inventario de lectura. Sin DDL, migraciones, cambios directos de stock ni movimientos. 24 comprobaciones CRUD/permisos aprobadas en `bddtproy_test`; sin escrituras en `bddtproy`. | Sin cambios | Implementado y probado en base aislada; validación visual autenticada pendiente |
+| 2026-11-22 | Entradas/salidas e historial real de inventario por sucursal | MVC con autorización de propietario/encargado por recurso; transacción, bloqueo `FOR UPDATE` y reintentos acotados de deadlock/timeout. Primera entrada inicializa fila con stock 0; el trigger aplica el movimiento y registra auditoría. | Solo DML en `inventario` para inicialización cero y `movimientosinventario`; la aplicación nunca actualiza `stock`. Sin DDL ni cambios de trigger. 25 verificaciones de movimientos/permisos/concurrencia aprobadas tras confirmar `DATABASE()`=`bddtproy_test`, tablas InnoDB y trigger; ninguna escritura en `bddtproy`. | Sin cambios | Implementado y probado en esquema aislado; escritores externos deben seguir el mismo bloqueo |
+| 2026-11-22 | Interfaz MVC de pagos por cita | PagosController y vistas reutilizan SummaryAsync, RegisterAsync y ConfirmAsync; importes/resumen provienen de PaymentSummary. POST con antiforgery; sin DML financiero directo en MVC. Acceso desde el detalle de reserva para cliente y operadores autorizados. | Sin cambios de esquema ni triggers; cualquier registro/confirmación se delega a PaymentService. 13 comprobaciones MVC de solo lectura y GET HTTP anónimos 302 Login; sin escrituras en `bddtproy` ni `bddtproy_test`. No se repitieron suites financieras existentes. | Sin cambios | Implementado; validación visual autenticada pendiente |
+
+
+## Servicio de pagos parciales — 2026-11-22
+Antes de implementar: DML únicamente sobre pagos y auditoria, sin modificar citas, sus precios, esquema ni triggers. Cada escritor HairFlow bloqueará primero la cita con FOR UPDATE y comprobará el saldo confirmado en ReadCommitted. Pruebas exclusivamente en bddtproy_test, comprobando DATABASE() y esquema antes de escribir. Los ingresos se calcularán desde pagos confirmados, no desde pendientes ni desde el precio actual del catálogo. No se implementan devoluciones ni cálculos estadísticos nuevos.
+
+
+Comprobantes internos PDF: producción solo lectura; autorización y estado en snapshot RepeatableRead; no cambios en ingresos, citas o pagos. Pruebas focalizadas pueden restaurar únicamente rol/asignación de operadores sintéticos hf-pay en bddtproy_test tras verificar DATABASE() y dominio example.test. Sin DDL ni escrituras en bddtproy.
+
+## Ampliación de Probabilidad y Estadística — 2026-11-22
+Reutiliza exclusivamente las citas ya filtradas/autorizadas por `StatisticsService`. Universo: citas resueltas (canceladas o completadas); A = cita cancelada; Bⱼ = servicio identificado por `IdServicio`. Los servicios forman una partición mutuamente excluyente y exhaustiva; pendientes/confirmadas quedan fuera de denominadores. Condicional: canceladas del servicio / resueltas del servicio. Bayes: P(Bⱼ|A) = P(A|Bⱼ) × P(Bⱼ) / P(A). Binomial: p empírica = canceladas/resueltas, n de 1 a 1000 y k de 0 a n, bajo hipótesis explícitas de independencia y p constante. Denominadores inexistentes se reportan como no calculables. Implementado sin DDL/DML ni cambios a fórmulas descriptivas; build aislado limpio y 19 comprobaciones matemáticas/autorización aprobadas con `DATABASE()`=`bddtproy_test`, solo lectura. Aceptación docente y revisión visual aún pendientes; no se infiere inasistencia.
+
+## Estadística descriptiva del propietario
+Implementación solo lectura. Unidad: una cita, nunca pago ni cliente único. Período por fecha programada, extremos inclusivos, días cerrados hasta ayer en America/La_Paz; máximo 366 días por consulta. Propietario activo con rol/permiso persistido y propiedad actual; incluye negocios/sucursales inactivos para no perder historia, sin inferir propiedad histórica.
+Variable: precioReservado (Bs.) de citas completadas, excluyendo precios negativos como dato inválido. Población finita: todas las citas completadas válidas del filtro, no una muestra de clientes. Media, mediana, todas las modas repetidas (sin moda si no hay repetición), varianza poblacional /N y desviación. N=0 no calculable; N=1 varianza descriptiva 0, sin capacidad de inferencia. No se aplican umbrales arbitrarios de significación.
+Frecuencias: citas de los cuatro estados reales, por ID de servicio (nombres actuales) y hora de inicio [HH:00, HH+1:00), con proporción fi/N. Canceladas incluidas como demanda originalmente reservada. No son búsquedas, intentos sinCupo ni clientes distintos. Cada cita aparece una vez.
+Cancelación: canceladas/(canceladas+completadas), probabilidad empírica condicionada a resultado resuelto; pendientes/confirmadas excluidas y contabilizadas aparte. No predicción ni tasa de inasistencia; el estado cancelada puede incluir rechazo administrativo.
+Inasistencia de clientes: no calculable. No existe estado/registro explícito de no presentación. AusenciasEmpleado son ausencias laborales y no sustituyen la asistencia del cliente. No interpretar citas vencidas, falta de atención ni motivos libres como ausencias; requiere decisión funcional y captura fiable futura, sin cambiar esquema en este bloque.
+Ver procedimiento expone población, fórmula, sustitución numérica, resultado e interpretación; tablas permiten reproducir las frecuencias. Sin Bayes/binomial ni escritura.
+
+
+## Demostración autorizada — 2026-11-23
+Se añadieron en bddtproy cuatro usuarios, sus roles/vínculos, una barbería y sucursal ficticias y auditoría mediante flujos existentes. Respaldo lógico previo verificado fuera del repositorio y comparación posterior de todas las filas previas. Sin modificación de registros anteriores/esquema/triggers, citas, pagos o indicadores. No se crearon reservas ficticias para alimentar estadísticas. bddtproy_test no se utilizó. Credenciales DPAPI locales; no se versionaron contraseñas ni respaldos con datos.
+
+
+## Antes de corregir bajas físicas — 2026-11-23
+Metadatos leídos de bddtproy: 32 tablas, 43 FKs RESTRICT, 10 triggers. Sin DML de auditoría/pruebas. Bloquear retirada de empleadohabilidades (carece de estado) y proponer ALTER por separado; no simular baja en auditoría ni reutilizar IDs. Barrera SaveChanges frente a Deleted; excluir productos/ancestros inactivos de nuevos movimientos y servicios inactivos de nuevas ofertas. No filtro global de EF: conservar consultas históricas y estadísticas. No recalcular ni cancelar citas/pagos por desactivación. Prueba de revocación física pasa a desactivación de cuenta sintética; rol lógico pendiente de esquema.
+
+
+## Completar ciclos de baja — 2026-11-23 (antes de implementación)
+Respaldo posterior a demos contrastado con bddtproy: SHA-256, filas, 32 definiciones y 10 triggers; sin restauración ensayada. No se ejecutará DML ni DDL sobre bddtproy. Reactivación explícita de productos sin tocar stock/historial; ofertas activas requieren servicio y ancestros activos. Roles efectivos encargado/empleado dependen de asignaciones vigentes, conservando usuarioroles y sus relaciones. No cambia población estadística ni precios reservados. Nuevos indicadores de baja para vínculos/calendarios/moderación y adaptación de dos triggers serán solo propuesta SQL pendiente de autorización y pruebas aisladas.
+
+
+## Ensayo autorizado de migración de bajas — 2026-11-23
+Antes de cambios: usuario autoriza crear hairflow_bajas_test_20261123 y hairflow_bajas_restore_20261123 solo si no existen, con esquema sanitizado y datos sintéticos. Se revalidó respaldo posterior frente a bddtproy sin DML. Propuesta: CHECK 0/1 para ocho estados, revalidación pendiente->confirmada y cadena de recursos activos en dos triggers; no recalcular precios ni estadísticas. Los filtros EF actuales no consumen estados nuevos: no desplegar SQL aisladamente en producción. Se ensayará reversión antes de uso y restauración de volcado sintético, sin DELETE/TRUNCATE ni copia de usuarios reales.
+
+Resultado de ensayo antes de corregir aplicación: disponibilidad antigua ofrece horario inactivo, rechazado por trigger migrado. Se adaptará AvailabilityService para detectar por metadatos las ocho columnas, filtrar calendarios activos cuando están todas presentes y rechazar estado parcial. Mantener compatibilidad de lectura con esquema original sin columnas; no cambia modelos globales, precio ni población estadística. No constituye integración de todas las interfaces/calificaciones.
+
+
+## Integración de bajas — antes de implementación, 2026-11-23
+Solo código y escrituras sintéticas en hairflow_bajas_test_20261123; sin tocar bddtproy/bddtproy_test ni repetir migración. Ocho ciclos con estado explícito, misma PK/UNIQUE y auditoría atómica. Usuario autoriza moderación por autor, propietario y encargado de sucursal, con motivo obligatorio; empleado no modera por ese rol. Reservas y cambios de agenda usarán bloqueo sucursal->empleado; guardar agenda validará cobertura de citas futuras pendientes/confirmadas, sin cambiar citas/precios. Catálogo excluirá calificaciones ocultas de suma y denominador; StatisticsService de citas conserva su población histórica. Mapeo de estados mediante consultas acotadas para mantener compatible la base original sin ALTER.
+
+
+## Preflight de copia restaurada real — 2026-11-23
+Usuario informa restauración integral en hairflow_restore_bddtproy_20261123_0816 y exige autorización nueva antes de cualquier migración allí. Preparar variantes de SQL limitadas a ese destino (el guard general no lo admite) y verificador de filas/metadatos contra respaldo y manifiesto privados. Sin cambios de negocio ni escritura en producción u otras pruebas. Aplicación futura: ocho columnas/CHECK y dos triggers, conservando contexto de creación y verificando todos los valores originales; no ejecutar reversión automática ni DML de prueba sobre registros restaurados.
+
+## Aplicación autorizada sobre copia restaurada — 2026-11-23
+Usuario autoriza expresamente aplicar únicamente en hairflow_restore_bddtproy_20261123_0816 el SQL restringido ya revisado. Preparar ejecutor sin reintentos ni reversión automática, verificación previa renovada y comparación posterior de todas las columnas originales, índices, FKs y contexto de triggers. Ninguna conexión a otras bases. Sin DML sobre registros restaurados: solo ocho ALTER y dos reemplazos de triggers autorizados. Producción requiere autorización independiente.

@@ -1,0 +1,12 @@
+@model HairFlow.ViewModels.OfertaForm
+@{ ViewData["Title"] = "Oferta por sucursal"; }
+<h1>Oferta por sucursal</h1>
+<form method="post" action="@(Context.Request.PathBase + Context.Request.Path + Context.Request.QueryString)" asp-antiforgery="true" class="form-panel">
+<div asp-validation-summary="All" role="alert"></div><div class="form-grid">
+<div class="form-field"><label asp-for="IdServicio">IdServicio</label><select asp-for="IdServicio" asp-items="ViewBag.Servicios"><option value="">Selecciona un servicio</option></select><span asp-validation-for="IdServicio" id="IdServicio-error"></span></div>
+<div class="form-field"><label asp-for="Precio">Precio</label><input asp-for="Precio" type="number" step="0.01" min="0" aria-describedby="Precio-error" aria-invalid="@(ViewData.ModelState["Precio"]?.Errors.Count > 0 ? "true" : null)" /><span asp-validation-for="Precio" id="Precio-error"></span></div>
+<div class="form-field"><label asp-for="DuracionMinutos">Duración en minutos</label><input asp-for="DuracionMinutos" type="number" min="1" aria-describedby="DuracionMinutos-error" aria-invalid="@(ViewData.ModelState["DuracionMinutos"]?.Errors.Count > 0 ? "true" : null)" /><span asp-validation-for="DuracionMinutos" id="DuracionMinutos-error"></span></div>
+</div>
+<label class="choice-label"><input asp-for="Activo" />Activo: desmarca y guarda para desactivar sin borrar registros.</label>
+<p class="form-hint">Los cambios se aplican a la oferta. Los precios ya reservados se conservan.</p>
+<button type="submit">Guardar</button> <a asp-controller="Dashboard" asp-action="Index" class="btn btn-secondary">Volver al panel</a></form>

@@ -1,0 +1,26 @@
+@model HairFlow.ViewModels.SucursalForm
+@{ ViewData["Title"] = "Sucursal"; }
+<h1>Sucursal</h1>
+<form method="post" action="@(Context.Request.PathBase + Context.Request.Path + Context.Request.QueryString)" asp-antiforgery="true" class="form-panel">
+<div asp-validation-summary="All" role="alert"></div><div class="form-grid">
+<div class="form-field"><label asp-for="Nombre">Nombre</label><input asp-for="Nombre" aria-describedby="Nombre-error" aria-invalid="@(ViewData.ModelState["Nombre"]?.Errors.Count > 0 ? "true" : null)" /><span asp-validation-for="Nombre" id="Nombre-error"></span></div>
+<div class="form-field"><label asp-for="Direccion">Dirección</label><input asp-for="Direccion" aria-describedby="Direccion-error" aria-invalid="@(ViewData.ModelState["Direccion"]?.Errors.Count > 0 ? "true" : null)" /><span asp-validation-for="Direccion" id="Direccion-error"></span></div>
+<div class="form-field"><label asp-for="Zona">Zona</label><input asp-for="Zona" aria-describedby="Zona-error" aria-invalid="@(ViewData.ModelState["Zona"]?.Errors.Count > 0 ? "true" : null)" /><span asp-validation-for="Zona" id="Zona-error"></span></div>
+<div class="form-field"><label asp-for="Ciudad">Ciudad</label><input asp-for="Ciudad" aria-describedby="Ciudad-error" aria-invalid="@(ViewData.ModelState["Ciudad"]?.Errors.Count > 0 ? "true" : null)" /><span asp-validation-for="Ciudad" id="Ciudad-error"></span></div>
+<div class="form-field"><label asp-for="Telefono">Teléfono</label><input asp-for="Telefono" aria-describedby="Telefono-error" aria-invalid="@(ViewData.ModelState["Telefono"]?.Errors.Count > 0 ? "true" : null)" /><span asp-validation-for="Telefono" id="Telefono-error"></span></div>
+<div class="form-field"><label asp-for="Latitud">Latitud</label><input asp-for="Latitud" type="number" step="0.0000001" aria-describedby="Latitud-error" aria-invalid="@(ViewData.ModelState["Latitud"]?.Errors.Count > 0 ? "true" : null)" /><span asp-validation-for="Latitud" id="Latitud-error"></span></div>
+<div class="form-field"><label asp-for="Longitud">Longitud</label><input asp-for="Longitud" type="number" step="0.0000001" aria-describedby="Longitud-error" aria-invalid="@(ViewData.ModelState["Longitud"]?.Errors.Count > 0 ? "true" : null)" /><span asp-validation-for="Longitud" id="Longitud-error"></span></div>
+</div>
+<div class="form-field">
+    <p class="form-hint">Puedes hacer clic o arrastrar el marcador sobre el mapa para fijar la ubicación exacta de la sucursal, o escribir las coordenadas en los campos superiores.</p>
+    <div id="mapa-editor" role="region" aria-label="Editor de ubicación geográfica en mapa"></div>
+    <button type="button" id="btn-limpiar-coords" class="btn btn-secondary">Limpiar coordenadas</button>
+</div>
+@if (ViewContext.RouteData.Values["action"]?.ToString() != "Create") { <label class="choice-label"><input asp-for="Activo" />Activo: desmarca y guarda para desactivar sin borrar registros.</label> }
+<button type="submit">Guardar</button> <a asp-controller="Dashboard" asp-action="Index" class="btn btn-secondary">Volver al panel</a></form>
+
+@section Scripts {
+    <link rel="stylesheet" href="~/lib/leaflet/leaflet.css" asp-append-version="true" />
+    <script src="~/lib/leaflet/leaflet.js" asp-append-version="true"></script>
+    <script src="~/js/mapa-editor.js" asp-append-version="true"></script>
+}

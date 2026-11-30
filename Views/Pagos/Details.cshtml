@@ -1,0 +1,97 @@
+@model HairFlow.ViewModels.PagoDetailsViewModel
+@{
+    ViewData["Title"] = $"Pago #{Model.Pago.IdPago}";
+    var successMessage = TempData["SuccessMessage"] as string;
+    var errorMessage = TempData["ErrorMessage"] as string;
+    var warningMessage = TempData["WarningMessage"] as string;
+}
+<section class="catalog-page">
+    <p class="eyebrow">PAGO #@Model.Pago.IdPago · CITA #@Model.IdCita</p>
+    <h1>Detalle del pago</h1>
+    @if (!string.IsNullOrWhiteSpace(successMessage))
+    {
+        <p class="alert alert-success" role="status">@successMessage</p>
+    }
+    @if (!string.IsNullOrWhiteSpace(errorMessage))
+    {
+        <p class="alert alert-error" role="alert">@errorMessage</p>
+    }
+    @if (!string.IsNullOrWhiteSpace(warningMessage))
+    {
+        <p class="alert alert-warning" role="status">@warningMessage</p>
+    }
+
+    <section class="panel" aria-label="Datos del pago">
+        <h2>Operación</h2>
+        <dl>
+            <dt>Importe</dt>
+            <dd class="text-number">Bs. @Model.Pago.Monto.ToString("0.00")</dd>
+            <dt>Método</dt>
+            <dd>@Model.Pago.MetodoPago</dd>
+            <dt>Estado</dt>
+            <dd><strong>@Model.Pago.Estado</strong></dd>
+            <dt>Fecha</dt>
+            <dd>@Model.Pago.FechaPago.ToString("dd/MM/yyyy HH:mm")</dd>
+            @if (!string.IsNullOrWhiteSpace(Model.Pago.Referencia))
+            {
+                <dt>Referencia</dt>
+                <dd>@Model.Pago.Referencia</dd>
+            }
+        </dl>
+    </section>
+
+    <section class="grid" aria-label="Resumen financiero de la cita">
+        <article class="stat-card">
+            <h2>Precio reservado</h2>
+            <p class="text-number">Bs. @Model.Resumen.PrecioReservado.ToString("0.00")</p>
+        </article>
+        <article class="stat-card">
+            <h2>Total confirmado</h2>
+            <p class="text-number">Bs. @Model.Resumen.TotalConfirmado.ToString("0.00")</p>
+        </article>
+        <article class="stat-card">
+            <h2>Saldo pendiente</h2>
+            <p class="text-number">Bs. @Model.Resumen.SaldoPendiente.ToString("0.00")</p>
+        </article>
+    </section>
+
+    @if (Model.PuedeOperar && Model.Pago.Estado == "pendiente")
+    {
+        <section class="panel" aria-labelledby="confirm-payment-title">
+            <h2 id="confirm-payment-title">Confirmación manual</h2>
+            @if (Model.Pago.MetodoPago is "qr" or "transferencia")
+            {
+                <p>La recepción debe verificarse manualmente. HairFlow no consulta entidades bancarias.</p>
+                <form asp-action="Confirmar" method="post" class="form-panel">
+                    <input type="hidden" name="idCita" value="@Model.IdCita" />
+                    <input type="hidden" name="idPago" value="@Model.Pago.IdPago" />
+                    <div class="form-field">
+                        <label class="choice-label">
+                            <input type="checkbox" name="verificacionManual" value="true" required />
+                            Confirmo que verifiqué manualmente la recepción del pago
+                        </label>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Confirmar pago</button>
+                </form>
+            }
+            else
+            {
+                <p>Confirma solo después de recibir el efectivo.</p>
+                <form asp-action="Confirmar" method="post">
+                    <input type="hidden" name="idCita" value="@Model.IdCita" />
+                    <input type="hidden" name="idPago" value="@Model.Pago.IdPago" />
+                    <button type="submit" class="btn btn-primary">Confirmar recepción de efectivo</button>
+                </form>
+            }
+        </section>
+    }
+
+    @if (Model.Pago.Estado == "confirmado")
+    {
+        <p><a asp-action="Comprobante" asp-route-idCita="@Model.IdCita" asp-route-idPago="@Model.Pago.IdPago" class="btn btn-primary">Descargar comprobante</a></p>
+    }
+    <div class="form-actions">
+        <a asp-action="Index" asp-route-idCita="@Model.IdCita" class="btn btn-secondary">Volver a pagos</a>
+        <a asp-controller="Reservas" asp-action="Details" asp-route-id="@Model.IdCita" class="btn btn-secondary">Volver a la reserva</a>
+    </div>
+</section>

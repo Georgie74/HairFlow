@@ -1,0 +1,7 @@
+@model HairFlow.ViewModels.AgendaForm
+@{ViewData["Title"]="Horario de apertura";}
+<h1>Horario de apertura</h1>
+<form method="post" action="@(Context.Request.PathBase+Context.Request.Path+Context.Request.QueryString)" asp-antiforgery="true" class="form-panel">
+<div asp-validation-summary="All" role="alert"></div><input asp-for="Tipo" type="hidden"/>
+<label asp-for="DiaSemana">Día</label><select asp-for="DiaSemana"><option value="1">Lunes</option><option value="2">Martes</option><option value="3">Miércoles</option><option value="4">Jueves</option><option value="5">Viernes</option><option value="6">Sábado</option><option value="7">Domingo</option></select>
+<label asp-for="Inicio">Apertura</label><input asp-for="Inicio" type="time"/><label asp-for="Fin">Cierre</label><input asp-for="Fin" type="time"/><button type="submit">Guardar horario</button></form>

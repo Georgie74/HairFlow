@@ -1,0 +1,13 @@
+@model HairFlow.ViewModels.AssignmentForm
+@{ ViewData["Title"] = "Asignación de cuenta"; }
+<h1>Asignación de cuenta</h1>
+<form method="post" action="@(Context.Request.PathBase + Context.Request.Path + Context.Request.QueryString)" asp-antiforgery="true" class="form-panel">
+<div asp-validation-summary="All" role="alert"></div><div class="form-grid">
+<div class="form-field"><label asp-for="Correo">Correo de la cuenta</label><input asp-for="Correo" aria-describedby="Correo-error" aria-invalid="@(ViewData.ModelState["Correo"]?.Errors.Count > 0 ? "true" : null)" /><span asp-validation-for="Correo" id="Correo-error"></span></div>
+<div class="form-field"><label asp-for="Rol">Rol</label><select asp-for="Rol"><option value="encargado">Encargado</option><option value="empleado">Empleado</option></select><span asp-validation-for="Rol" id="Rol-error"></span></div>
+<div class="form-field"><label asp-for="FechaInicio">Inicio de vigencia (encargado)</label><input asp-for="FechaInicio" type="date" aria-describedby="FechaInicio-error" aria-invalid="@(ViewData.ModelState["FechaInicio"]?.Errors.Count > 0 ? "true" : null)" /><span asp-validation-for="FechaInicio" id="FechaInicio-error"></span></div>
+<div class="form-field"><label asp-for="FechaFin">Fin de vigencia (encargado)</label><input asp-for="FechaFin" type="date" aria-describedby="FechaFin-error" aria-invalid="@(ViewData.ModelState["FechaFin"]?.Errors.Count > 0 ? "true" : null)" /><span asp-validation-for="FechaFin" id="FechaFin-error"></span></div>
+</div>
+<label class="choice-label"><input asp-for="Activo" />Activo: desmarca y guarda para desactivar sin borrar registros.</label>
+<p class="form-hint">Introduce el correo exacto de una cuenta activa. Las fechas solo se aplican al encargado. No se trasladan empleados de otras sucursales.</p>
+<button type="submit">Guardar</button> <a asp-controller="Dashboard" asp-action="Index" class="btn btn-secondary">Volver al panel</a></form>

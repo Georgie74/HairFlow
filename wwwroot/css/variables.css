@@ -1,0 +1,26 @@
+:root {
+    color-scheme: dark;
+    --hf-bg: #151515;
+    --hf-accent: #C6A667;
+    --hf-text: #FFFFFF;
+    --hf-surface: #303030;
+    --hf-text-muted: #C7C7C7;
+    --hf-border: #858585;
+    --hf-error: #FFB4AB;
+    --hf-success: #A8D5BA;
+    --hf-warning: #F1D18A;
+    --hf-font: system-ui, -apple-system, "Segoe UI", sans-serif;
+    --hf-space-1: 0.25rem;
+    --hf-space-2: 0.5rem;
+    --hf-space-3: 0.75rem;
+    --hf-space-4: 1rem;
+    --hf-space-5: 1.5rem;
+    --hf-space-6: 2rem;
+    --hf-space-7: 3rem;
+    --hf-space-8: 5rem;
+    --hf-radius: 0.75rem;
+    --hf-content-width: 90rem;
+    --hf-sidebar-width: 15rem;
+    --hf-sidebar-collapsed-width: 3.5rem;
+    --hf-control-size: 2.75rem;
+}

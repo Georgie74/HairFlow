@@ -1,0 +1,8 @@
+@{ ViewData["Title"] = "Activar perfil de propietario"; }
+<h1>Gestiona tu barbería</h1>
+<p>Activarás el rol de propietario y conservarás tu cuenta y funciones de cliente. Cada negocio que crees estará vinculado a tu cuenta.</p>
+<form asp-action="BecomeOwner" method="post" class="form-panel">
+<div asp-validation-summary="All" role="alert"></div>
+<label class="choice-label"><input type="checkbox" name="confirm" value="true" required />Confirmo que deseo activar mi perfil de propietario.</label>
+<div class="form-actions"><button type="submit">Activar perfil</button><a asp-controller="Dashboard" asp-action="Index" class="btn btn-secondary">Volver</a></div>
+</form>

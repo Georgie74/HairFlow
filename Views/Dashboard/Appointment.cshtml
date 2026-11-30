@@ -1,0 +1,14 @@
+@model HairFlow.Models.Cita
+@{ ViewData["Title"] = "Detalle de cita"; }
+<h1>Cita @Model.IdCita</h1>
+<section class="panel" aria-label="Datos de la cita">
+    <dl>
+        <dt>Fecha</dt><dd>@Model.Fecha.ToString("dd/MM/yyyy")</dd>
+        <dt>Horario</dt><dd>@Model.HoraInicio.ToString(@"hh\:mm") – @Model.HoraFin.ToString(@"hh\:mm")</dd>
+        <dt>Estado</dt><dd>@Model.Estado</dd>
+        <dt>Precio reservado</dt><dd>@Model.PrecioReservado.ToString("0.00")</dd>
+        @if (Model.Estado == "cancelada") { <dt>Motivo de cancelación</dt><dd>@(Model.MotivoCancelacion ?? "Sin registrar")</dd> }
+    </dl>
+</section>
+<a asp-controller="Reservas" asp-action="Details" asp-route-id="@Model.IdCita" class="btn">Gestionar cita y seguimiento</a>
+<a asp-action="Index" class="btn btn-secondary">Volver al panel</a>

@@ -1,0 +1,5 @@
+@model List<HairFlow.Models.Empleado>
+@{ViewData["Title"]="Empleados";}
+<h1>Empleados de la sucursal</h1>
+<a class="btn" asp-action="Edit" asp-route-sucursalId="@Context.Request.Query["sucursalId"]">Registrar empleado</a>
+<div class="grid">@foreach(var e in Model){<article class="card"><h2>@e.Nombre @e.Apellido</h2><p>@e.Especialidad · @(e.Activo ? "Activo":"Inactivo")</p><a asp-action="Edit" asp-route-id="@e.IdEmpleado" asp-route-sucursalId="@e.IdSucursal">Editar ficha</a><a asp-controller="Agenda" asp-action="Index" asp-route-empleadoId="@e.IdEmpleado">Ver agenda</a><a asp-controller="Habilidades" asp-action="Index" asp-route-empleadoId="@e.IdEmpleado">Habilidades</a>@if(User.IsInRole("propietario")){<a asp-controller="Assignments" asp-action="Edit" asp-route-sucursalId="@e.IdSucursal" asp-route-empleadoId="@e.IdEmpleado">Vincular cuenta</a>}</article>}</div>

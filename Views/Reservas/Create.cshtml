@@ -1,0 +1,110 @@
+@model HairFlow.ViewModels.ReservationCreateView
+@{
+    ViewData["Title"] = "Reservar cita";
+}
+
+<p class="eyebrow">NUEVA RESERVA</p>
+<h1>Reservar una cita</h1>
+<p>Selecciona tu sucursal, el profesional de tu preferencia y el servicio. Los horarios se calculan en tiempo real en la hora local de Bolivia (America/La_Paz).</p>
+
+<div asp-validation-summary="All" class="alert alert-error" role="alert"></div>
+
+<section class="panel">
+    <h2>1. Selección de sucursal, profesional y servicio</h2>
+    <form method="get" class="form-panel" aria-label="Consulta de horarios para reserva">
+        <div class="form-grid">
+            <div class="form-field">
+                <label for="selectSucursal">Sucursal</label>
+                <select id="selectSucursal" name="sucursalId" onchange="this.form.submit()" required>
+                    <option value="">Selecciona una sucursal</option>
+                    @foreach (var s in Model.Sucursales)
+                    {
+                        <option value="@s.IdSucursal" selected="@(s.IdSucursal == Model.Form.SucursalId)">@s.Nombre (@s.Ciudad)</option>
+                    }
+                </select>
+            </div>
+
+            @if (Model.Form.SucursalId > 0)
+            {
+                <div class="form-field">
+                    <label for="selectEmpleado">Profesional</label>
+                    <select id="selectEmpleado" name="empleadoId" required>
+                        <option value="">Selecciona un profesional</option>
+                        @foreach (var e in Model.Empleados)
+                        {
+                            <option value="@e.IdEmpleado" selected="@(e.IdEmpleado == Model.Form.EmpleadoId)">@e.Nombre @e.Apellido</option>
+                        }
+                    </select>
+                </div>
+
+                <div class="form-field">
+                    <label for="selectOferta">Servicio disponible</label>
+                    <select id="selectOferta" name="ofertaId" required>
+                        <option value="">Selecciona un servicio</option>
+                        @foreach (var o in Model.Ofertas)
+                        {
+                            <option value="@o.Id" selected="@(o.Id == Model.Form.OfertaId)">@o.Nombre · @o.Duracion min</option>
+                        }
+                    </select>
+                </div>
+
+                <div class="form-field">
+                    <label for="inputFecha">Fecha deseada</label>
+                    <input id="inputFecha" name="fecha" type="date" value="@Model.Form.Fecha.ToString("yyyy-MM-dd")" required min="@DateTime.Today.ToString("yyyy-MM-dd")" />
+                </div>
+            }
+        </div>
+
+        @if (Model.Form.SucursalId > 0)
+        {
+            <div class="form-actions">
+                <button type="submit" class="btn btn-secondary">Consultar horarios disponibles</button>
+            </div>
+        }
+    </form>
+</section>
+
+@if (Model.HorasDisponibles is not null)
+{
+    <section class="panel">
+        <h2>2. Selección de horario y confirmación</h2>
+
+        @if (Model.HorasDisponibles.Count == 0)
+        {
+            <p class="empty-state">No hay franjas horarias disponibles para el profesional y servicio seleccionados en esta fecha. Por favor elige otra fecha u otro profesional.</p>
+        }
+        else
+        {
+            <form asp-action="Create" method="post" class="form-panel">
+                <input type="hidden" name="SucursalId" value="@Model.Form.SucursalId" />
+                <input type="hidden" name="EmpleadoId" value="@Model.Form.EmpleadoId" />
+                <input type="hidden" name="OfertaId" value="@Model.Form.OfertaId" />
+                <input type="hidden" name="Fecha" value="@Model.Form.Fecha.ToString("yyyy-MM-dd")" />
+
+                <div class="form-field">
+                    <fieldset>
+                        <legend>Horarios disponibles para el @Model.Form.Fecha.ToString("dd/MM/yyyy")</legend>
+                        <div class="grid">
+                            @foreach (var hora in Model.HorasDisponibles)
+                            {
+                                <label class="choice-label card">
+                                    <input type="radio" name="Hora" value="@hora" required @(Model.Form.Hora == hora ? "checked" : null) />
+                                    <span><strong>@hora.ToString(@"hh\:mm")</strong></span>
+                                </label>
+                            }
+                        </div>
+                    </fieldset>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">Confirmar y solicitar reserva</button>
+                    <a asp-action="Index" class="btn btn-secondary">Cancelar</a>
+                </div>
+            </form>
+        }
+    </section>
+}
+
+<p>
+    <a asp-action="Index" class="btn btn-secondary">Volver al listado de reservas</a>
+</p>

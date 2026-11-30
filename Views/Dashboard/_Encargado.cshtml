@@ -1,0 +1,10 @@
+@model HairFlow.ViewModels.DashboardViewModel
+<section class="panel">
+    <h2>Gestiona tus sucursales asignadas</h2>
+    <a asp-controller="Reservas" asp-action="Index" class="btn">Gestionar reservas</a>
+    <a asp-controller="Sucursales" asp-action="Index" class="btn btn-secondary">Gestionar sucursales y ofertas</a>
+    @if (User.HasClaim("permission", "gestionarInventario"))
+    {
+        <a asp-controller="Inventario" asp-action="Index" class="btn btn-secondary">Inventario</a>
+    }
+</section>

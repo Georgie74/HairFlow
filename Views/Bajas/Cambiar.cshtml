@@ -1,0 +1,19 @@
+@model HairFlow.ViewModels.LogicalDeletionForm
+@{ ViewData["Title"] = "Confirmar cambio de estado"; }
+<section class="catalog-page">
+    <h1>Confirmar cambio de estado</h1>
+    <div class="panel">
+        <p>@Model.Recurso?.ScopeName</p>
+        <p>@Model.Recurso?.Description</p>
+        <p>@(Model.Tipo.StartsWith("calificaciones") ? (Model.Activo ? "Volver a mostrar" : "Ocultar") : (Model.Activo ? "Reactivar" : "Desactivar")) este registro conserva su identificador y referencias. Una modificación de agenda se rechazará si perjudica citas pendientes o confirmadas.</p>
+        <form asp-action="Cambiar" method="post" asp-antiforgery="true">
+            <div asp-validation-summary="All" class="alert-error" role="alert"></div>
+            <input asp-for="Tipo" type="hidden" /><input asp-for="Id" type="hidden" />
+            <input asp-for="Activo" type="hidden" /><input asp-for="EstadoAnterior" type="hidden" />
+            <div class="form-field"><label asp-for="Motivo">Motivo (obligatorio para calificaciones)</label>
+                <textarea asp-for="Motivo" maxlength="140" class="form-control"></textarea><span asp-validation-for="Motivo"></span></div>
+            <div class="form-actions"><button type="submit" class="btn btn-primary">Confirmar cambio</button>
+                <a asp-action="Index" asp-route-tipo="@Model.Tipo" class="btn btn-secondary">Cancelar</a></div>
+        </form>
+    </div>
+</section>

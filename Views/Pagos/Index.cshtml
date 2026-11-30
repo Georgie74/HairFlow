@@ -1,0 +1,84 @@
+@model HairFlow.ViewModels.PagoIndexViewModel
+@{
+    ViewData["Title"] = $"Pagos de la cita #{Model.IdCita}";
+    var successMessage = TempData["SuccessMessage"] as string;
+    var errorMessage = TempData["ErrorMessage"] as string;
+}
+<section class="catalog-page">
+    <p class="eyebrow">PAGOS · CITA #@Model.IdCita</p>
+    <h1>Pagos y saldo</h1>
+    @if (!string.IsNullOrWhiteSpace(successMessage))
+    {
+        <p class="alert alert-success" role="status">@successMessage</p>
+    }
+    @if (!string.IsNullOrWhiteSpace(errorMessage))
+    {
+        <p class="alert alert-error" role="alert">@errorMessage</p>
+    }
+
+    <section class="grid" aria-label="Resumen financiero de la cita">
+        <article class="stat-card">
+            <h2>Precio reservado</h2>
+            <p class="text-number">Bs. @Model.Resumen.PrecioReservado.ToString("0.00")</p>
+        </article>
+        <article class="stat-card">
+            <h2>Total confirmado</h2>
+            <p class="text-number">Bs. @Model.Resumen.TotalConfirmado.ToString("0.00")</p>
+        </article>
+        <article class="stat-card">
+            <h2>Saldo pendiente</h2>
+            <p class="text-number">Bs. @Model.Resumen.SaldoPendiente.ToString("0.00")</p>
+        </article>
+    </section>
+
+    <section class="panel" aria-labelledby="payments-title">
+        <div class="form-actions">
+            <h2 id="payments-title">Pagos registrados</h2>
+            @if (Model.PuedeOperar && Model.Resumen.SaldoPendiente > 0)
+            {
+                <a asp-action="Create" asp-route-idCita="@Model.IdCita" class="btn btn-primary">Registrar pago</a>
+            }
+        </div>
+        <p class="text-muted">Los pagos pendientes no se suman al total confirmado ni reducen el saldo.</p>
+        @if (Model.Resumen.Pagos.Count == 0)
+        {
+            <p class="empty-state">Esta cita todavía no tiene pagos registrados.</p>
+        }
+        else
+        {
+            <div class="table-responsive" tabindex="0" role="region" aria-label="Pagos de la cita">
+                <table>
+                    <caption>Pagos vinculados exclusivamente a la cita #@Model.IdCita</caption>
+                    <thead>
+                        <tr>
+                            <th scope="col">Pago</th>
+                            <th scope="col">Fecha</th>
+                            <th scope="col">Método</th>
+                            <th scope="col">Estado</th>
+                            <th scope="col" class="text-number">Importe</th>
+                            <th scope="col">Acción</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var payment in Model.Resumen.Pagos)
+                        {
+                            <tr>
+                                <th scope="row">#@payment.IdPago</th>
+                                <td>@payment.FechaPago.ToString("dd/MM/yyyy HH:mm")</td>
+                                <td>@payment.MetodoPago</td>
+                                <td>@payment.Estado</td>
+                                <td class="text-number">Bs. @payment.Monto.ToString("0.00")</td>
+                                <td>
+                                    <a asp-action="Details" asp-route-idCita="@Model.IdCita" asp-route-idPago="@payment.IdPago" class="btn btn-secondary">Ver detalle</a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </section>
+    <p>
+        <a asp-controller="Reservas" asp-action="Details" asp-route-id="@Model.IdCita" class="btn btn-secondary">Volver a la reserva</a>
+    </p>
+</section>

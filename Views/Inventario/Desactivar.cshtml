@@ -1,0 +1,16 @@
+@model HairFlow.ViewModels.ConfirmarDesactivacionProducto
+@{
+    ViewData["Title"] = "Desactivar producto";
+}
+<section class="catalog-page">
+    <p class="eyebrow">INVENTARIO · @Model.BarberiaNombre</p>
+    <h1>Desactivar producto</h1>
+    <div class="panel">
+        <p>¿Confirmas la desactivación de <strong>@Model.Nombre</strong>?</p>
+        <p>El producto no se borrará y sus registros de existencia se conservarán. Esta pantalla no cambia el stock.</p>
+        <form method="post" asp-action="ConfirmarDesactivacion" asp-route-id="@Model.IdProducto" asp-antiforgery="true" class="form-actions">
+            <button type="submit" class="btn btn-danger">Confirmar desactivación</button>
+            <a asp-action="Index" asp-route-barberiaId="@Model.BarberiaId" class="btn btn-secondary">Cancelar</a>
+        </form>
+    </div>
+</section>

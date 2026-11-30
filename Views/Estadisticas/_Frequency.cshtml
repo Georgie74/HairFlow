@@ -1,0 +1,11 @@
+@model IReadOnlyList<HairFlow.ViewModels.FrequencyRow>
+@if(Model.Count == 0) { <p class="empty-state">Sin citas para construir esta tabla.</p> }
+else {
+<div class="table-responsive" tabindex="0" role="region" aria-label="Tabla y gráfico de frecuencias">
+<table><caption>Citas por grupo. Barras: porcentaje del total de citas del filtro.</caption>
+<thead><tr><th scope="col">Grupo</th><th scope="col">Frecuencia</th><th scope="col">Porcentaje</th><th scope="col">Distribución</th></tr></thead>
+<tbody>@foreach(var row in Model) {
+<tr><th scope="row">@row.Etiqueta</th><td>@row.Frecuencia</td><td>@row.Porcentaje.ToString("0.##") %</td><td><meter class="statistics-meter" min="0" max="100" value="@row.Porcentaje.ToString(System.Globalization.CultureInfo.InvariantCulture)" aria-label="@row.Etiqueta: @row.Porcentaje.ToString("0.##") por ciento">@row.Porcentaje.ToString("0.##") %</meter></td></tr>
+}</tbody></table>
+</div>
+}

@@ -1,0 +1,9 @@
+@model HairFlow.ViewModels.DisponibilidadView
+@{ViewData["Title"]="Consultar disponibilidad";}
+<h1>Consultar disponibilidad</h1>
+<p>Horarios orientativos en la hora local de Bolivia. Esta consulta no confirma ni bloquea una reserva.</p>
+<form method="get" class="form-panel"><div asp-validation-summary="All" role="alert"></div><input asp-for="SucursalId" type="hidden"/>
+<label asp-for="EmpleadoId">Empleado</label><select asp-for="EmpleadoId" required><option value="">Seleccionar</option>@foreach(var e in Model.Empleados){<option value="@e.IdEmpleado">@e.Nombre @e.Apellido</option>}</select>
+<label asp-for="OfertaId">Servicio</label><select asp-for="OfertaId" required><option value="">Seleccionar</option>@foreach(var o in Model.Ofertas){<option value="@o.Id">@o.Nombre · @o.Duracion minutos</option>}</select>
+<label asp-for="Fecha">Fecha</label><input asp-for="Fecha" type="date" required/><button type="submit">Consultar horarios</button></form>
+@if(Model.Horas is not null){<h2>Horarios disponibles</h2>@if(Model.Horas.Count==0){<p class="empty-state">No hay horarios disponibles para esta selección.</p>}else{<ul class="availability-slots">@foreach(var hora in Model.Horas){<li><span>@hora.ToString(@"hh\:mm")</span>@if(User.Identity?.IsAuthenticated==true && User.IsInRole("cliente")){<a class="btn btn-secondary" asp-controller="Reservas" asp-action="Create" asp-route-sucursalId="@Model.SucursalId" asp-route-empleadoId="@Model.EmpleadoId" asp-route-ofertaId="@Model.OfertaId" asp-route-fecha="@Model.Fecha.ToString("yyyy-MM-dd")" asp-route-hora="@hora">Reservar</a>}</li>}</ul>@if(User.Identity?.IsAuthenticated!=true){<p class="text-muted"><a asp-controller="Account" asp-action="Login">Inicia sesión</a> para reservar en este horario.</p>}}}

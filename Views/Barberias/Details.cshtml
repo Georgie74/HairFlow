@@ -1,0 +1,13 @@
+@model HairFlow.ViewModels.BusinessDetails
+@{ ViewData["Title"] = Model.Barberia.Nombre; }
+<h1>@Model.Barberia.Nombre</h1><p>@Model.Barberia.Descripcion</p><p>@(Model.Barberia.Activo ? "Activa" : "Inactiva: no aparece en la búsqueda pública")</p>
+<a asp-action="Edit" asp-route-id="@Model.Barberia.IdBarberia" class="btn">Editar barbería</a>
+<h2>Sucursales</h2>
+@if (Model.Barberia.Activo) { <a asp-controller="Sucursales" asp-action="Create" asp-route-barberiaId="@Model.Barberia.IdBarberia" class="btn btn-secondary">Crear sucursal</a> }
+@if (Model.Sucursales.Count == 0) { <p class="empty-state">Sin sucursales.</p> }
+<div class="grid">@foreach (var s in Model.Sucursales) { <article class="card"><h3>@s.Nombre</h3><p>@s.Direccion · @s.Ciudad</p><p>@(s.Activo ? "Activa" : "Inactiva")</p><a asp-controller="Sucursales" asp-action="Details" asp-route-id="@s.IdSucursal">Gestionar sucursal</a></article> }</div>
+<h2>Catálogo de servicios</h2>
+@if (Model.Barberia.Activo) { <a asp-controller="Servicios" asp-action="Create" asp-route-barberiaId="@Model.Barberia.IdBarberia" class="btn btn-secondary">Crear servicio</a> }
+@if (Model.Servicios.Count == 0) { <p class="empty-state">Sin servicios. Crea el servicio y luego define su precio y duración en cada sucursal.</p> }
+<div class="grid">@foreach (var s in Model.Servicios) { <article class="card"><h3>@s.Nombre</h3><p>@s.Descripcion</p><p>@(s.Activo ? "Activo" : "Inactivo")</p><a asp-controller="Servicios" asp-action="Edit" asp-route-id="@s.IdServicio">Editar servicio</a></article> }</div>
+<a asp-action="Index">Volver a mis barberías</a>

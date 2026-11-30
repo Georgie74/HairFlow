@@ -1,0 +1,28 @@
+@model HairFlow.ViewModels.ProductoForm
+@{
+    ViewData["Title"] = Model.EsEdicion ? "Editar producto" : "Crear producto";
+}
+<section class="catalog-page">
+    <p class="eyebrow">INVENTARIO · @Model.BarberiaNombre</p>
+    <h1>@(Model.EsEdicion ? "Editar producto" : "Crear producto")</h1>
+    <p>Los productos pertenecen a la barbería y se comparten entre sus sucursales. Esta acción no modifica existencias.</p>
+    <form method="post" action="@(Context.Request.PathBase + Context.Request.Path + Context.Request.QueryString)" asp-antiforgery="true" class="form-panel">
+        <div asp-validation-summary="All" role="alert"></div>
+        <div class="form-grid">
+            <div class="form-field">
+                <label asp-for="Nombre">Nombre del producto</label>
+                <input asp-for="Nombre" maxlength="100" aria-describedby="Nombre-error" aria-invalid="@(ViewData.ModelState["Nombre"]?.Errors.Count > 0 ? "true" : null)" />
+                <span asp-validation-for="Nombre" id="Nombre-error"></span>
+            </div>
+            <div class="form-field">
+                <label asp-for="Unidad">Unidad</label>
+                <input asp-for="Unidad" maxlength="30" aria-describedby="Unidad-error" aria-invalid="@(ViewData.ModelState["Unidad"]?.Errors.Count > 0 ? "true" : null)" />
+                <span asp-validation-for="Unidad" id="Unidad-error"></span>
+            </div>
+        </div>
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Guardar</button>
+            <a asp-action="Index" asp-route-barberiaId="@Model.BarberiaId" class="btn btn-secondary">Volver a inventario</a>
+        </div>
+    </form>
+</section>

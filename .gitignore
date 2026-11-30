@@ -1,0 +1,58 @@
+bin/
+obj/
+node_modules/
+.vs/
+.vscode/*.log
+**/appsettings.Production.json
+**/appsettings.Local.json
+.env
+*.db
+*.db-*
+
+# Configuracion local y secretos
+**/appsettings.json
+**/appsettings.*.json
+!**/appsettings.example.json
+.env
+.env.*
+!.env.example
+**/secrets.json
+
+# Archivos de compilacion
+bin/
+obj/
+.vs/
+TestResults/
+
+# Dependencias y temporales
+node_modules/
+*.user
+*.suo
+*.cache
+*.log
+
+# Bases de datos y respaldos
+*.db
+*.db-*
+*.bak
+*.sql
+*.rar
+*.zip
+
+# Publicaciones y artefactos de demostracion
+artifacts/
+publish/
+
+# Scripts con configuracion pendiente de revision
+scripts/Configurar-Conexion.ps1
+scripts/defensa/Iniciar-HairFlow.ps1
+
+docs/auditoria-bajas-esquema-2026-11-23.json
+
+# Archivos pendientes de revision de datos de demostracion
+TASKS.md
+scripts/Preparar-Paquete-Defensa.py
+scripts/Cerrar-Paquete-Defensa.py
+
+# Configuracion local de lanzamiento
+Properties/launchSettings.json

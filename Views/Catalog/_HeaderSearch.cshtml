@@ -1,0 +1,58 @@
+@model HairFlow.ViewModels.SearchForm
+@{
+    var filtersOpen = ViewData["CatalogSearchHasErrors"] is true
+        || !string.IsNullOrWhiteSpace(Model.Ubicacion)
+        || !string.IsNullOrWhiteSpace(Model.Servicio)
+        || Model.Minima.HasValue;
+    var isExpanded = filtersOpen.ToString().ToLowerInvariant();
+}
+<div class="catalog-header-search" data-catalog-search>
+    <button type="button"
+            class="catalog-search-trigger"
+            data-catalog-search-open
+            aria-label="Abrir búsqueda de barberías"
+            aria-haspopup="dialog"
+            aria-expanded="@isExpanded"
+            aria-controls="catalog-search-panel">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="7"></circle>
+            <path d="m20 20-4-4"></path>
+        </svg>
+        <span class="catalog-search-trigger-label">@(string.IsNullOrWhiteSpace(Model.Texto) ? "Buscar barberías" : Model.Texto)</span>
+    </button>
+    <form method="get"
+          asp-controller="Catalog"
+          asp-action="Index"
+          class="catalog-search-popover"
+          id="catalog-search-panel"
+          role="dialog"
+          aria-label="Búsqueda y filtros de barberías"
+          data-catalog-search-panel
+          hidden="@(filtersOpen ? null : "hidden")">
+        <input asp-for="ServicioId" type="hidden" />
+        <div class="form-field catalog-search-query">
+            <label asp-for="Texto">Nombre o palabra clave</label>
+            <input asp-for="Texto" type="search" maxlength="100" placeholder="Buscar barberías" data-catalog-search-input />
+        </div>
+        <div asp-validation-summary="All" role="alert"></div>
+        <div class="catalog-search-filters">
+            <div class="form-field">
+                <label asp-for="Ubicacion">Ciudad, zona o dirección</label>
+                <input asp-for="Ubicacion" maxlength="100" />
+            </div>
+            <div class="form-field">
+                <label asp-for="Servicio">Servicio</label>
+                <input asp-for="Servicio" maxlength="100" />
+            </div>
+            <div class="form-field">
+                <label asp-for="Minima">Calificación mínima</label>
+                <input asp-for="Minima" type="number" min="1" max="5" step="0.1" />
+            </div>
+        </div>
+        <div class="catalog-search-panel-actions">
+            <button type="submit" class="btn btn-primary">Buscar barberías</button>
+            <a asp-controller="Catalog" asp-action="Index" class="btn btn-secondary">Limpiar</a>
+            <button type="button" class="btn btn-secondary" data-catalog-search-close>Cerrar búsqueda</button>
+        </div>
+    </form>
+</div>

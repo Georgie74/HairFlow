@@ -1,0 +1,9 @@
+@model HairFlow.ViewModels.HabilidadesForm
+@{ViewData["Title"]="Habilidades del empleado";}
+<h1>Habilidades del empleado</h1>
+<p>El catálogo es compartido. Se muestran asignaciones activas; las retiradas conservan su historial.</p>
+<a asp-controller="Bajas" asp-action="Index" asp-route-tipo="habilidades" class="btn btn-secondary">Desactivar, reactivar y consultar historial</a>
+<ul>@foreach(var h in Model.Asignadas){<li>@h.Nombre</li>}</ul>
+<form method="post" action="@(Context.Request.PathBase+Context.Request.Path+Context.Request.QueryString)" asp-antiforgery="true" class="form-panel">
+<div asp-validation-summary="All" role="alert"></div><label asp-for="IdHabilidad">Habilidad existente</label><select asp-for="IdHabilidad"><option value="">Seleccionar</option>@foreach(var h in Model.Catalogo){<option value="@h.IdHabilidad">@h.Nombre</option>}</select>
+<label asp-for="Nombre">O crear una habilidad nueva</label><input asp-for="Nombre"/><span asp-validation-for="Nombre"></span><button type="submit">Asignar habilidad</button></form>

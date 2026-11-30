@@ -1,0 +1,5 @@
+@model List<HairFlow.Models.Empleado>
+@{ViewData["Title"]="Mi agenda";}
+<h1>Mi agenda</h1>
+@if(Model.Count==0){<p>No tienes una asignación activa.</p>}
+@foreach(var e in Model){<p><a asp-action="Index" asp-route-empleadoId="@e.IdEmpleado">Consultar agenda de @e.Nombre @e.Apellido</a></p>}

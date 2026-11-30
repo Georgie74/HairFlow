@@ -1,0 +1,10 @@
+@model HairFlow.ViewModels.ServicioForm
+@{ ViewData["Title"] = "Servicio"; }
+<h1>Servicio</h1>
+<form method="post" action="@(Context.Request.PathBase + Context.Request.Path + Context.Request.QueryString)" asp-antiforgery="true" class="form-panel">
+<div asp-validation-summary="All" role="alert"></div><div class="form-grid">
+<div class="form-field"><label asp-for="Nombre">Nombre</label><input asp-for="Nombre" aria-describedby="Nombre-error" aria-invalid="@(ViewData.ModelState["Nombre"]?.Errors.Count > 0 ? "true" : null)" /><span asp-validation-for="Nombre" id="Nombre-error"></span></div>
+<div class="form-field"><label asp-for="Descripcion">Descripción</label><textarea asp-for="Descripcion" maxlength="255"></textarea><span asp-validation-for="Descripcion" id="Descripcion-error"></span></div>
+</div>
+@if (ViewContext.RouteData.Values["action"]?.ToString() != "Create") { <label class="choice-label"><input asp-for="Activo" />Activo: desmarca y guarda para desactivar sin borrar registros.</label> }
+<button type="submit">Guardar</button> <a asp-controller="Dashboard" asp-action="Index" class="btn btn-secondary">Volver al panel</a></form>

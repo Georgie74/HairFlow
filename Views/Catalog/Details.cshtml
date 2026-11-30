@@ -1,0 +1,10 @@
+@model HairFlow.ViewModels.PublicBusiness
+@{ ViewData["Title"] = Model.Business.Nombre; }
+<h1>@Model.Business.Nombre</h1><p>@Model.Business.Descripcion</p>
+<p>@(Model.Business.Calificacion.HasValue ? $"{Model.Business.Calificacion:0.0}/5 · {Model.Business.Opiniones} opiniones" : "Sin valoraciones")</p>
+<h2>Sucursales y servicios</h2>
+@if (Model.Sucursales.Count == 0) { <p class="empty-state">Esta barbería todavía no tiene sucursales activas.</p> }
+@foreach (var branch in Model.Sucursales) { <section class="panel"><h3>@branch.Sucursal.Nombre</h3><p>@branch.Sucursal.Direccion · @branch.Sucursal.Zona · @branch.Sucursal.Ciudad</p><p>Teléfono: @(branch.Sucursal.Telefono ?? "Sin registrar")</p>
+@if (branch.Ofertas.Count == 0) { <p>Sin servicios disponibles.</p> }
+<ul>@foreach (var o in branch.Ofertas) { <li>@o.Nombre · Precio: @o.Precio.ToString("0.00") · @o.Duracion minutos</li> }</ul><a class="btn" asp-controller="Disponibilidad" asp-action="Index" asp-route-sucursalId="@branch.Sucursal.IdSucursal">Consultar disponibilidad</a></section> }
+<a asp-action="Index" class="btn btn-secondary">Volver a buscar</a>

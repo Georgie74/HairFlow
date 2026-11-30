@@ -1,0 +1,12 @@
+@import "tailwindcss/theme" prefix(hf);
+@import "tailwindcss/utilities" prefix(hf);
+
+@theme {
+    --color-hf-bg: var(--hf-bg);
+    --color-hf-accent: var(--hf-accent);
+    --color-hf-text: var(--hf-text);
+    --color-hf-surface: var(--hf-surface);
+}
+
+@source "../Views";
+@source "../wwwroot/js";

@@ -1,0 +1,137 @@
+@model HairFlow.ViewModels.ReservationList
+@{
+    ViewData["Title"] = "Reservas";
+}
+
+<p class="eyebrow">MÓDULO DE RESERVAS</p>
+<h1>Reservas</h1>
+
+@if (TempData["SuccessMessage"] is not null)
+{
+    <div class="alert alert-success" role="status">@TempData["SuccessMessage"]</div>
+}
+@if (TempData["ErrorMessage"] is not null)
+{
+    <div class="alert alert-error" role="alert">@TempData["ErrorMessage"]</div>
+}
+
+@if (Model.Roles.Count > 1)
+{
+    <nav class="site-nav" aria-label="Seleccionar rol de reservas">
+        @foreach (var r in Model.Roles)
+        {
+            <a asp-action="Index" asp-route-role="@r" aria-current="@(r == Model.Role ? "page" : null)">@r</a>
+        }
+    </nav>
+}
+
+@if (User.IsInRole("cliente") && User.HasClaim("permission", "reservarCitas"))
+{
+    <p>
+        <a asp-action="Create" class="btn btn-primary">Nueva reserva</a>
+    </p>
+}
+
+<form method="get" class="form-panel" aria-label="Filtros de reservas">
+    <input type="hidden" name="role" value="@Model.Role" />
+    <div class="form-grid">
+        <div class="form-field">
+            <label asp-for="Fecha">Fecha</label>
+            <input asp-for="Fecha" type="date" />
+        </div>
+        <div class="form-field">
+            <label asp-for="Estado">Estado</label>
+            <select asp-for="Estado">
+                <option value="">Todos los estados</option>
+                <option value="pendiente">Pendiente</option>
+                <option value="confirmada">Confirmada</option>
+                <option value="completada">Completada</option>
+                <option value="cancelada">Cancelada</option>
+            </select>
+        </div>
+        @if (Model.Role is "propietario" or "encargado" && Model.EmpleadosFiltro.Count > 0)
+        {
+            <div class="form-field">
+                <label asp-for="EmpleadoId">Empleado</label>
+                <select asp-for="EmpleadoId">
+                    <option value="">Todos los empleados</option>
+                    @foreach (var emp in Model.EmpleadosFiltro)
+                    {
+                        <option value="@emp.IdEmpleado">@emp.Nombre @emp.Apellido</option>
+                    }
+                </select>
+            </div>
+        }
+    </div>
+    <div class="form-actions">
+        <button type="submit" class="btn btn-primary">Filtrar</button>
+        <a asp-action="Index" asp-route-role="@Model.Role" class="btn btn-secondary">Limpiar filtros</a>
+    </div>
+</form>
+
+@if (Model.Citas.Count == 0)
+{
+    <p class="empty-state">No hay reservas que coincidan con los criterios seleccionados.</p>
+}
+else
+{
+    <div class="table-responsive" tabindex="0" role="region" aria-label="Listado de reservas">
+        <table>
+            <caption>Reservas · Rol @Model.Role · Página @Model.Page</caption>
+            <thead>
+                <tr>
+                    <th scope="col">ID</th>
+                    <th scope="col">Fecha</th>
+                    <th scope="col">Horario</th>
+                    <th scope="col">Sucursal y Servicio</th>
+                    <th scope="col">Empleado</th>
+                    <th scope="col">Estado</th>
+                    <th scope="col" class="text-number">Precio</th>
+                    <th scope="col">Acción</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var c in Model.Citas)
+                {
+                    <tr>
+                        <td>#@c.IdCita</td>
+                        <td>@c.Fecha.ToString("dd/MM/yyyy")</td>
+                        <td>@c.HoraInicio.ToString(@"hh\:mm") – @c.HoraFin.ToString(@"hh\:mm")</td>
+                        <td>
+                            @(Model.SucursalesNombres.GetValueOrDefault(c.IdSucursalServicio, "Sucursal"))
+                            ·
+                            @(Model.ServiciosNombres.GetValueOrDefault(c.IdSucursalServicio, "Servicio"))
+                        </td>
+                        <td>@(Model.EmpleadosNombres.GetValueOrDefault(c.IdEmpleado, "Empleado"))</td>
+                        <td>@c.Estado</td>
+                        <td class="text-number">Bs. @c.PrecioReservado.ToString("0.00")</td>
+                        <td>
+                            <a asp-action="Details" asp-route-id="@c.IdCita" class="btn btn-secondary">Ver detalle</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+
+<nav class="site-nav" aria-label="Páginas de reservas">
+    @if (Model.Page > 1)
+    {
+        <a asp-action="Index"
+           asp-route-role="@Model.Role"
+           asp-route-page="@(Model.Page - 1)"
+           asp-route-fecha="@Model.Fecha?.ToString("yyyy-MM-dd")"
+           asp-route-empleadoId="@Model.EmpleadoId"
+           asp-route-estado="@Model.Estado">Anterior</a>
+    }
+    @if (Model.HasNext)
+    {
+        <a asp-action="Index"
+           asp-route-role="@Model.Role"
+           asp-route-page="@(Model.Page + 1)"
+           asp-route-fecha="@Model.Fecha?.ToString("yyyy-MM-dd")"
+           asp-route-empleadoId="@Model.EmpleadoId"
+           asp-route-estado="@Model.Estado">Siguiente</a>
+    }
+</nav>

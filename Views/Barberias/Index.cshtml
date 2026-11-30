@@ -1,0 +1,6 @@
+@model List<HairFlow.Models.Barberia>
+@{ ViewData["Title"] = "Mis barberías"; }
+<h1>Mis barberías</h1>
+<a asp-action="Create" class="btn">Crear barbería</a>
+@if (Model.Count == 0) { <p class="empty-state">Todavía no tienes barberías registradas.</p> }
+<div class="grid">@foreach (var b in Model) { <article class="card"><h2>@b.Nombre</h2><p>@b.Descripcion</p><p>@(b.Activo ? "Activa" : "Inactiva")</p><a asp-action="Details" asp-route-id="@b.IdBarberia">Gestionar</a></article> }</div>

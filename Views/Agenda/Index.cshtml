@@ -1,0 +1,9 @@
+@model HairFlow.ViewModels.AgendaView
+@{ViewData["Title"]="Agenda de empleado";}
+<h1>Agenda de @Model.Empleado.Nombre @Model.Empleado.Apellido</h1>
+@if(Model.PuedeEditar){@foreach(var tipo in new[]{"horario","descanso","ausencia","especial"}){<a class="btn" asp-action="Edit" asp-route-empleadoId="@Model.Empleado.IdEmpleado" asp-route-tipo="@tipo">Añadir @tipo</a>}}
+@if(Model.PuedeEditar){<p><a asp-controller="Bajas" asp-action="Index" asp-route-tipo="horarios" class="btn btn-secondary">Estados e historial de agenda</a></p>}
+<h2>Horario semanal activo</h2><ul>@foreach(var h in Model.Horarios){<li>Día @h.DiaSemana: @h.HoraInicio — @h.HoraFin @if(Model.PuedeEditar){<a asp-action="Edit" asp-route-empleadoId="@Model.Empleado.IdEmpleado" asp-route-tipo="horario" asp-route-id="@h.IdHorarioEmpleado">Editar</a>}</li>}</ul>
+<h2>Descansos</h2><ul>@foreach(var h in Model.Descansos){<li>@h.Fecha · @h.HoraInicio — @h.HoraFin @if(Model.PuedeEditar){<a asp-action="Edit" asp-route-empleadoId="@Model.Empleado.IdEmpleado" asp-route-tipo="descanso" asp-route-id="@h.IdDescanso">Editar</a>}</li>}</ul>
+<h2>Ausencias</h2><ul>@foreach(var h in Model.Ausencias){<li>@h.FechaInicio — @h.FechaFin · @h.Estado · @h.Motivo @if(Model.PuedeEditar){<a asp-action="Edit" asp-route-empleadoId="@Model.Empleado.IdEmpleado" asp-route-tipo="ausencia" asp-route-id="@h.IdAusencia">Editar</a>}</li>}</ul>
+<h2>Turnos especiales</h2><ul>@foreach(var h in Model.Especiales){<li>@h.Fecha · @h.HoraInicio — @h.HoraFin @if(Model.PuedeEditar){<a asp-action="Edit" asp-route-empleadoId="@Model.Empleado.IdEmpleado" asp-route-tipo="especial" asp-route-id="@h.IdTurnoEspecial">Editar</a>}</li>}</ul>
